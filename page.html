@@ -835,7 +835,7 @@ function heure() { // heure du moment affiché : instant choisi, sinon fin de la
   const p = e.gcode_state === 'RUNNING' && reel
   for (const [id, v] of [['curseur', e.layer_num], ['horloge', reel?.t]]) {
     const c = $(id), rail = c.parentNode
-    rail.classList.toggle('situe', !!reel)
+    rail.classList.toggle('situe', !!reel && !direct) // en direct, la poignée y est déjà
     if (reel) rail.style.setProperty('--ici', Math.min(1, Math.max(0, (v - c.min) / (c.max - c.min || 1))))
   }
   $('horloge').value = direct && p ? p.t : T
@@ -855,7 +855,7 @@ function afficher(couche, t = null) {
 }
 function suivre(oui) {
   direct = oui; $('direct').setAttribute('aria-pressed', oui)
-  if (oui) afficher(dernier.layer_num || 1)
+  if (oui) afficher(dernier.layer_num || 1); else heure()
 }
 $('curseur').oninput = e => { suivre(false); afficher(e.target.value) }
 $('horloge').oninput = e => {
