@@ -702,7 +702,28 @@ function matrice() {
   return { m: new Float32Array([...m, -dot(X) * f / a - tz * dx, -dot(Y) * f, tz * k + q, -tz]), oeil: cible.map((v, i) => v + Z[i] * dist) }
 }
 
-const tete = () => modele && vu !== null ? moment(modele, vu) : modele && direct && mode !== 'types' && dernier.layer_num && dernier.gcode_state !== 'FINISH' ? position(modele, dernier, ecoule(), avance) : null
+// Deux choses font sauter la tête : les longs déplacements à vide, trop rapides pour l'œil, et les repères, qui
+// corrigent l'estimation d'un coup. Un petit écart de temps se rattrape en suivant le G-code plus ou moins vite ;
+// le reste devient un glissement (p.tete, position dessinée).
+const ECART = 8, SAUT = 10 // secondes, millimètres
+let douce = null
+function adoucir(q, m, a = performance.now()) {
+  if (!q) return douce = null
+  const s = douce
+  if (!s || s.m !== m || a - s.a > 1000) { douce = { m, a, t: q.t, reel: q.t, i: q.i, ici: q.ici, fin: 0 }; return q }
+  const ecart = q.t - s.t, pas = (a - s.a) / 1000 * q.allure
+  const grand = Math.abs(ecart) > ECART, t = grand ? q.t : s.t + Math.min(1.6 * pas, Math.max(ecart, .3 * Math.min(pas, Math.max(0, q.t - s.reel))))
+  const p = moment(m, t, q.allure)
+  let d = grand ? Math.hypot(...p.ici.map((v, i) => v - s.ici[i])) : 0
+  if (!grand) for (let k = s.i + 1; k <= p.i; k++) if (m.poses[k] === m.poses[k - 1]) // déplacements à vide commencés depuis la dernière image
+    d = Math.max(d, Math.hypot(m.pts[k * 3] - m.pts[k * 3 - 3], m.pts[k * 3 + 1] - m.pts[k * 3 - 2]))
+  if (d > SAUT) { s.de = s.ici; s.debut = a; s.fin = a + Math.min(1000, 200 + d * 2.5) }
+  const f = a < s.fin ? (a - s.debut) / (s.fin - s.debut) : 1, k = f * f * (3 - 2 * f)
+  p.tete = f < 1 ? p.ici.map((v, i) => s.de[i] + (v - s.de[i]) * k) : p.ici
+  Object.assign(s, { a, t, reel: q.t, i: p.i, ici: p.tete })
+  return p
+}
+const tete = () => modele && vu !== null ? moment(modele, vu) : modele && direct && mode !== 'types' && dernier.layer_num && dernier.gcode_state !== 'FINISH' ? adoucir(position(modele, dernier, ecoule(), avance), modele) : null
 function dessiner() {
   if (prevu) return
   prevu = true
@@ -719,7 +740,7 @@ function dessiner() {
       $('c-tete').textContent = p ? `X ${p.ici[0].toFixed(0)}  Y ${p.ici[1].toFixed(0)}` : '–'
     }
     const machine = avecImprimante && mode === 'virtuelle'
-    const ici = p ? p.ici : [-30, (modele?.plateau[1] || 256) / 2, modele ? modele.zs[couche - 1] + 5 : 5] // sans suivi, tête garée à gauche
+    const ici = p ? p.tete || p.ici : [-30, (modele?.plateau[1] || 256) / 2, modele ? modele.zs[couche - 1] + 5 : 5] // sans suivi, tête garée à gauche
     const depl = machine ? M.decal(ici) : [0, 0, 0]
     const liste = [[plateau, depl, 1, .05]] // pièce, décalage, genre, brillance
     if (machine) {
@@ -824,7 +845,7 @@ $('imprimante').onchange = e => {
 for (const [a, b] of [['sansSupports', 'supportsVifs'], ['supportsVifs', 'sansSupports']])
   $(a).onchange = () => { if ($(a).checked) $(b).checked = false; dessiner() } // l'un ou l'autre
 for (const v of VUES) $(v).onclick = () => choisirVue(v)
-setInterval(() => { if (direct && mode === 'virtuelle' && modele && dernier.gcode_state === 'RUNNING') dessiner() }, 50)
+setInterval(() => { if (direct && mode === 'virtuelle' && modele && dernier.gcode_state === 'RUNNING') dessiner() }, 33)
 let vu = null // instant choisi avec le curseur des heures, sinon null
 let direct = true, charge = null, manuel = null, enCours = false, dernier = {}
 const hm = m => m >= 60 ? tr('{h} h {m} min', { h: Math.floor(m / 60), m: m % 60 }) : tr('{m} min', { m })
