@@ -79,7 +79,7 @@ Si la page dit que le code d'accès est refusé, ou si celui de l'imprimante a c
 
 ### Si le bouton de la lumière ne fait rien
 
-Le code d'accès suffit pour suivre l'impression. Il suffit aussi pour la lumière sur beaucoup d'imprimantes, mais les logiciels internes récents peuvent refuser les commandes d'autres programmes. Le **mode développeur** (*Developer Mode*) de Bambu Lab les autorise de nouveau : active le mode LAN uniquement dans le même menu, puis le mode développeur plus bas.
+Le code d'accès suffit pour suivre l'impression. Il a aussi suffi pour la lumière sur l'A1 testée, mais les logiciels internes récents peuvent refuser les commandes d'autres programmes. Le **mode développeur** (*Developer Mode*) de Bambu Lab les autorise de nouveau : active le mode LAN uniquement dans le même menu, puis le mode développeur plus bas.
 
 **Réfléchis bien avant :** l'imprimante quitte alors le cloud Bambu Lab, donc l'application Bambu Handy et l'impression à distance ne marchent plus, et tout appareil de ton réseau qui a le code peut la commander. Tout le reste fonctionne sans ce mode. Voir [l'explication de Bambu Lab](https://wiki.bambulab.com/en/knowledge-sharing/enable-developer-mode) (en anglais).
 

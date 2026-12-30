@@ -81,7 +81,7 @@ If the page says the access code was refused, or if the printer's code has chang
 
 ### If the light button does nothing
 
-The access code is enough to follow the print. It is also all the light needs on many printers, but recent firmware may refuse commands from other programs. Bambu Lab's **Developer Mode** allows them again: turn on LAN Only Mode in the same menu, then Developer Mode further down.
+The access code is enough to follow the print. It was also all the light needed on the A1 we tested, but recent firmware may refuse commands from other programs. Bambu Lab's **Developer Mode** allows them again: turn on LAN Only Mode in the same menu, then Developer Mode further down.
 
 **Think twice before doing so:** the printer then leaves the Bambu Lab cloud, so the Bambu Handy app and remote printing stop working, and any device on your network that has the code can control the printer. Everything else here works without it. See [Bambu Lab's explanation](https://wiki.bambulab.com/en/knowledge-sharing/enable-developer-mode).
 
