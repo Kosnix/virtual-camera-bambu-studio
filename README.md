@@ -49,7 +49,9 @@ curl -fsSL https://raw.githubusercontent.com/Kosnix/virtual-camera-bambu-studio/
 cmd /c "curl -fsSLo %TEMP%\vc.bat https://raw.githubusercontent.com/Kosnix/virtual-camera-bambu-studio/main/install.bat && %TEMP%\vc.bat"
 ```
 
-It installs the program, adds a shortcut (on the desktop, or in the applications menu on Linux) and starts it. Run the same line again to update: your history and settings are kept.
+It installs the program, puts its icon on the desktop and starts it. Double-click that icon the next times. Run the same line again to update: your history and settings are kept.
+
+On Linux, the program is also in the applications menu. Some desktops ask you to right-click the icon and choose "Allow Launching" once; others, like GNOME on Fedora, show no icons on the desktop at all.
 
 ### First start, step by step
 
@@ -140,6 +142,7 @@ The printer regularly announces its layer, percentage and time left. The same ma
 | `page.html` | The interface and the 3D view |
 | `langues.json` | Translations |
 | `install.sh`, `install.bat` | Installers |
+| `icon.png`, `icon.ico` | The desktop icon |
 | `printer.cer` | Bambu Lab's public certificates, taken from Bambu Studio |
 | `test_suivi.py` | Tests with a simulated printer: `python3 test_suivi.py` |
 

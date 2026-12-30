@@ -24,16 +24,27 @@ main() {
   tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
   curl -fsSL "$URL" | tar -xz -C "$tmp" --strip-components 1
   mkdir -p "$dir"
-  cp "$tmp"/suivi.py "$tmp"/page.html "$tmp"/langues.json "$tmp"/printer.cer "$dir"/
+  cp "$tmp"/suivi.py "$tmp"/page.html "$tmp"/langues.json "$tmp"/printer.cer "$tmp"/icon.png "$dir"/
 
   if [ "$(uname)" = Darwin ]; then
     shortcut="$HOME/Desktop/$NAME.command"
     printf '#!/bin/zsh\n%q %q || read -k 1 "?Press any key to close."\n' "$python" "$dir/suivi.py" > "$shortcut"
     chmod +x "$shortcut"
+    osascript -l JavaScript - "$dir/icon.png" "$shortcut" >/dev/null <<'JS' || echo "The shortcut works, but its icon could not be set."
+function run(a) {
+  ObjC.import('AppKit')
+  if (!$.NSWorkspace.sharedWorkspace.setIconForFileOptions($.NSImage.alloc.initWithContentsOfFile(a[0]), a[1], 0)) throw 'icon'
+}
+JS
   else
     shortcut="$HOME/.local/share/applications/virtual-camera-bambu-studio.desktop"
     mkdir -p "$(dirname "$shortcut")"
-    printf '[Desktop Entry]\nType=Application\nName=%s\nExec="%s" "%s"\nTerminal=true\nCategories=Graphics;\n' "$NAME" "$python" "$dir/suivi.py" > "$shortcut"
+    printf '[Desktop Entry]\nType=Application\nName=%s\nExec="%s" "%s"\nIcon=%s\nTerminal=true\nCategories=Graphics;\n' "$NAME" "$python" "$dir/suivi.py" "$dir/icon.png" > "$shortcut"
+    desktop=$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")
+    if [ -d "$desktop" ] && [ "$desktop" != "$HOME" ]; then
+      cp "$shortcut" "$desktop"/ && shortcut="$desktop/$(basename "$shortcut")" && chmod +x "$shortcut"
+      gio set "$shortcut" metadata::trusted true 2>/dev/null || true  # GNOME asks for this before showing the icon
+    fi
   fi
   echo "Shortcut: $shortcut"
   [ -n "${NO_START:-}" ] || "$python" "$dir/suivi.py" < /dev/tty

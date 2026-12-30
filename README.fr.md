@@ -47,7 +47,9 @@ curl -fsSL https://raw.githubusercontent.com/Kosnix/virtual-camera-bambu-studio/
 cmd /c "curl -fsSLo %TEMP%\vc.bat https://raw.githubusercontent.com/Kosnix/virtual-camera-bambu-studio/main/install.bat && %TEMP%\vc.bat"
 ```
 
-Elle installe le programme, crée un raccourci (sur le bureau, ou dans le menu des applications sous Linux) et le lance. Pour mettre à jour, relance la même ligne : ton historique et tes réglages sont conservés.
+Elle installe le programme, met son icône sur le bureau et le lance. Les fois suivantes, double-clique sur cette icône. Pour mettre à jour, relance la même ligne : ton historique et tes réglages sont conservés.
+
+Sous Linux, le programme est aussi dans le menu des applications. Certains bureaux demandent un clic droit sur l'icône puis « Autoriser le lancement », une seule fois ; d'autres, comme GNOME sur Fedora, n'affichent aucune icône sur le bureau.
 
 ### Premier lancement, pas à pas
 

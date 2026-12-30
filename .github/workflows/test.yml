@@ -1,5 +1,8 @@
 name: tests
 on: [push, pull_request]
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -34,7 +37,10 @@ jobs:
       - uses: actions/checkout@v4
       - if: runner.os != 'Windows'
         run: |
+          mkdir -p "$HOME/Desktop"
           bash install.sh
+          ls -l "$HOME/Desktop"
+          if [ "$RUNNER_OS" = macOS ]; then xattr "$HOME/Desktop/Virtual Camera Bambu Studio.command" | grep com.apple.ResourceFork; else grep "^Icon=.*icon.png" "$HOME/Desktop/virtual-camera-bambu-studio.desktop"; fi
           if [ "$RUNNER_OS" = macOS ]; then d="$HOME/Library/Application Support/SuiviBambu"; else d="$HOME/.local/share/SuiviBambu"; fi
           BAMBU_LANG=en python3 "$d/suivi.py" --demo 2>&1 | tee out.txt || true
           grep "No G-code found" out.txt
@@ -43,6 +49,7 @@ jobs:
         run: |
           call install.bat || exit /b 1
           if not exist "%USERPROFILE%\Desktop\Virtual Camera Bambu Studio.lnk" exit /b 1
+          powershell -NoProfile -Command "$i = (New-Object -ComObject WScript.Shell).CreateShortcut($env:USERPROFILE + '\Desktop\Virtual Camera Bambu Studio.lnk').IconLocation; $i; Add-Type -AssemblyName System.Drawing; $n = New-Object System.Drawing.Icon(($i -replace ',0$', ''), 48, 48); if ($n.Width -ne 48) { exit 1 }" || exit /b 1
           set BAMBU_LANG=en
           call "%APPDATA%\SuiviBambu\start.bat" --demo < nul > out.txt 2>&1
           type out.txt
