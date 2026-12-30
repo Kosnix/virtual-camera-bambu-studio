@@ -1,0 +1,49 @@
+name: tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.9", "3.13"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: "0"
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python test_suivi.py
+  install:
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      NO_START: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - if: runner.os != 'Windows'
+        run: |
+          bash install.sh
+          if [ "$RUNNER_OS" = macOS ]; then d="$HOME/Library/Application Support/SuiviBambu"; else d="$HOME/.local/share/SuiviBambu"; fi
+          BAMBU_LANG=en python3 "$d/suivi.py" --demo 2>&1 | tee out.txt || true
+          grep "No G-code found" out.txt
+      - if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          call install.bat || exit /b 1
+          if not exist "%USERPROFILE%\Desktop\Virtual Camera Bambu Studio.lnk" exit /b 1
+          set BAMBU_LANG=en
+          call "%APPDATA%\SuiviBambu\start.bat" --demo < nul > out.txt 2>&1
+          type out.txt
+          findstr /c:"No G-code found" out.txt

@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>Suivi d'impression</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: radial-gradient(circle at 55% 40%, #8b95a1, #4a515b 70%, #343940); color: #e8eaed; font: 14px system-ui, sans-serif; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  .carte { position: fixed; background: #30343bee; border-radius: 10px; padding: 12px 14px; }
+  #info { top: 16px; left: 16px; bottom: 16px; width: 236px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; scrollbar-width: thin; }
+  #info > * { flex-shrink: 0; } /* la colonne défile au lieu d'écraser ses blocs */
+  #legende { columns: 2; }
+  #nom { font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
+  #etat { display: inline-flex; align-items: center; gap: 7px; margin-top: 6px; color: #c3c8cf; }
+  #etat::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--etat, #9aa0a8); }
+  #pct { font-size: 46px; font-weight: 700; line-height: 1; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+  #pct small { font-size: 22px; font-weight: 500; color: #b9bec6; margin-left: 3px; letter-spacing: 0; }
+  .piste { height: 8px; border-radius: 4px; background: #ffffff1f; overflow: hidden; }
+  .piste > div { height: 100%; width: 0; border-radius: 4px; background: #00ae42; transition: width .6s; }
+  dl { margin: 0; display: grid; gap: 1px; border-radius: 8px; overflow: hidden; }
+  dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 8px 10px; background: #ffffff0f; }
+  dt { color: #b9bec6; }
+  dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  dd small { font-weight: 400; color: #b9bec6; }
+  #detail:empty { display: none; }
+  #detail { padding: 8px 10px; border-radius: 8px; background: #7a4b00; }
+  h2 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #b9bec6; }
+  .reglages { display: grid; gap: 10px; }
+  .reglages > label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .reglages [hidden] { display: none; }
+  select { width: 100%; font: inherit; color: inherit; background: #ffffff1a; border: 0; border-radius: 6px; padding: 6px; }
+  select option { color: #111; }
+  input[type=checkbox] { width: 18px; height: 18px; accent-color: #00ae42; }
+  input[type=color] { width: 44px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: none; }
+  #jauge { top: 16px; right: 16px; bottom: 16px; width: 126px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 6px; }
+  #couche { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #heure { min-height: 2.6em; line-height: 1.3; font-size: 12px; text-align: center; color: #b9bec6; }
+  #heure b { display: block; font-size: 16px; color: #fff; font-variant-numeric: tabular-nums; }
+  #curseurs { flex: 1; min-height: 0; display: flex; gap: 10px; }
+  #curseurs label { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 46px; font-size: 12px; color: #b9bec6; }
+  #curseurs input { flex: 1; min-height: 0; writing-mode: vertical-lr; direction: rtl; accent-color: #00ae42; }
+  #curseurs #horloge { accent-color: #4aa3ff; }
+  button { font: inherit; max-width: 100%; border: 0; border-radius: 6px; padding: 6px 8px; background: #555b65; color: #fff; cursor: pointer; }
+  button[aria-pressed=true] { background: #007a2f; }
+  #camera { right: 158px; top: 16px; max-width: max(120px, min(300px, calc(100vw - 472px))); padding: 8px; }
+  #camera img { display: block; width: 100%; border-radius: 6px; margin-top: 8px; }
+  #camera [hidden] { display: none; }
+  #image { cursor: zoom-in; }
+  #camera.grand { inset: 0; max-width: none; padding: 0; border-radius: 0; background: #000; z-index: 10; }
+  #camera.grand button:not(.lumiere) { display: none; }
+  #camera.grand .lumiere { position: absolute; top: 16px; right: 16px; }
+  #camera.grand img { height: 100%; margin: 0; border-radius: 0; object-fit: contain; cursor: zoom-out; }
+  #avance { width: 56px; font: inherit; color: inherit; background: #ffffff1a; border: 0; border-radius: 6px; padding: 5px; }
+  #vues { display: flex; gap: 6px; }
+  #vues button { flex: 1; }
+  #legende { font-size: 12px; line-height: 1.7; }
+  #eveil { margin-top: 3px; font-size: 12px; color: #b9bec6; }
+  #commandes { display: flex; gap: 6px; margin-top: 12px; }
+  #commandes button { flex: 1; }
+  button:disabled { opacity: .45; cursor: default; }
+  #retour { font-size: 12px; margin-top: 6px; color: #ffd28a; }
+  #retour:empty { display: none; }
+  #confirmer { width: min(380px, 90vw); box-sizing: border-box; border: 0; border-radius: 12px; padding: 20px; background: #30343b; color: inherit; }
+  #confirmer::backdrop { background: #0008; }
+  #confirmer h1 { margin: 0; font-size: 18px; }
+  #confirmer p { color: #c3c8cf; }
+  #confirmer form { display: flex; justify-content: flex-end; gap: 8px; }
+  #oui.danger { background: #b3261e; }
+  #histo { width: min(720px, 92vw); max-height: 80vh; box-sizing: border-box; border: 0; border-radius: 12px; padding: 20px; background: #30343b; color: inherit; }
+  #histo::backdrop { background: #0008; }
+  #histo form { display: flex; justify-content: space-between; align-items: center; }
+  #histo h1 { margin: 0; font-size: 18px; }
+  #histo p { color: #b9bec6; }
+  #histo table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  #histo th { text-align: left; font-weight: 500; color: #b9bec6; }
+  #histo th, #histo td { padding: 8px 10px 8px 0; border-bottom: 1px solid #ffffff1a; vertical-align: top; }
+  #histo td:first-child { overflow-wrap: anywhere; }
+  :focus-visible { outline: 2px solid #7fd6a0; outline-offset: 2px; }
+  #legende i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+</style>
+<body>
+<canvas id="vue"></canvas>
+<aside id="info" class="carte" aria-label="Informations d'impression">
+  <div><div id="nom">…</div><div id="etat" role="status">Connexion…</div><div id="eveil" hidden>L'ordinateur reste éveillé</div></div>
+  <div id="detail" role="alert"></div>
+  <div>
+    <div id="pct">–</div>
+    <div class="piste" style="margin-top:10px"><div id="barre"></div></div>
+    <div id="commandes" role="group" aria-label="Commandes de l'imprimante">
+      <button id="pause" disabled>Pause</button>
+      <button id="stop" disabled>Arrêter</button>
+      <button class="lumiere" disabled>Lumière</button>
+    </div>
+    <div id="retour" role="status"></div>
+  </div>
+  <dl>
+    <div><dt>Couche</dt><dd id="c-couche">–</dd></div>
+    <div><dt>Temps restant</dt><dd id="c-reste">–</dd></div>
+    <div><dt>Fin prévue</dt><dd id="c-fin">–</dd></div>
+  </dl>
+  <dl>
+    <div><dt>Buse</dt><dd id="c-buse">–</dd></div>
+    <div><dt>Plateau</dt><dd id="c-lit">–</dd></div>
+  </dl>
+  <dl>
+    <div><dt>Action</dt><dd id="c-action">–</dd></div>
+    <div><dt>Tête, estimée</dt><dd id="c-tete">–</dd></div>
+  </dl>
+  <section>
+    <h2>Affichage</h2>
+    <div class="reglages">
+      <div id="vues" role="group" aria-label="Vue">
+        <button id="virtuelle" aria-pressed="true">Caméra virtuelle</button>
+        <button id="types" aria-pressed="false">Types de lignes</button>
+      </div>
+      <div id="legende" hidden></div>
+      <label id="optimp">Afficher l'imprimante <input id="imprimante" type="checkbox"></label>
+      <label>Masquer les supports <input id="sansSupports" type="checkbox"></label>
+      <label>Supports en surbrillance <input id="supportsVifs" type="checkbox"></label>
+      <label>Couleur du plateau <input id="couleurPlateau" type="color"></label>
+      <label id="reglage"><span>Avance de la tête</span><span><input id="avance" type="number" step="0.5" min="-30" max="30"> s</span></label>
+      <select id="fichier" aria-label="G-code affiché"></select>
+      <button id="voirhisto">Historique des impressions</button>
+    </div>
+  </section>
+</aside>
+<dialog id="confirmer" aria-labelledby="question">
+  <h1 id="question"></h1>
+  <p id="precision"></p>
+  <form method="dialog"><button value="" autofocus>Annuler</button><button id="oui" value="oui"></button></form>
+</dialog>
+<dialog id="histo" aria-labelledby="titrehisto">
+  <form method="dialog"><h1 id="titrehisto">Historique des impressions</h1><button>Fermer</button></form>
+  <p id="total"></p>
+  <div id="lignes"></div>
+</dialog>
+<div id="jauge" class="carte">
+  <div id="couche">–</div><div id="hauteur"></div><div id="heure"></div>
+  <div id="curseurs">
+    <label>Couche<input id="curseur" type="range" min="1" max="1" value="1" aria-label="Couche affichée"></label>
+    <label>Heure<input id="horloge" type="range" min="0" max="10" step="10" value="0" aria-label="Heure affichée"></label>
+  </div>
+  <button id="complet" aria-pressed="false">Pièce complète</button>
+  <button id="direct" aria-pressed="true">Direct</button>
+</div>
+<div id="camera" class="carte">
+  <button id="cam">Masquer la caméra réelle</button> <button id="plein">Plein écran</button> <button class="lumiere" disabled>Lumière</button> <span id="camtxt" role="status"></span>
+  <img id="image" alt="Caméra de l'imprimante" hidden>
+</div>
+<script>
+const $ = id => document.getElementById(id)
+const TRAD = {} // rempli par suivi.py : texte français → langue du système
+const LANGUE = document.documentElement.lang
+const tr = (texte, v = {}) => (TRAD[texte] ?? texte).replace(/\{(\w+)\}/g, (_, k) => v[k])
+document.title = tr(document.title)
+for (const e of document.querySelectorAll('body *:not(script)')) {
+  for (const a of ['aria-label', 'alt']) if (e.hasAttribute(a)) e.setAttribute(a, tr(e.getAttribute(a)))
+  for (const n of e.childNodes) if (n.nodeType === 3 && n.data.trim()) n.data = n.data.replace(n.data.trim(), tr(n.data.trim()))
+}
+const COULEURS = { // proches de celles de Bambu Studio
+  'Outer wall': ['Paroi extérieure', [255, 125, 56]], 'Inner wall': ['Paroi intérieure', [255, 230, 77]],
+  'Overhang wall': ['Surplomb', [60, 90, 255]], 'Sparse infill': ['Remplissage', [176, 48, 41]],
+  'Internal solid infill': ['Remplissage plein', [150, 84, 204]], 'Top surface': ['Surface supérieure', [240, 64, 64]],
+  'Bottom surface': ['Surface inférieure', [102, 92, 199]], 'Bridge': ['Pont', [77, 128, 186]],
+  'Support': ['Support', [0, 200, 80]], 'Support interface': ['Interface support', [0, 128, 0]], 'Support transition': ['Support', [0, 200, 80]],
+  'Brim': ['Bordure', [0, 180, 160]], 'Prime tower': ['Tour de purge', [179, 227, 171]],
+}
+const AUTRE = ['Autre', [170, 175, 180]]
+
+// Chaque trait extrudé = 10 flottants : x0 y0 x1 y1 z largeur hauteur couleur couche filament
+function analyser(txt) {
+  let buf = new Float32Array(10 * 200000), n = 0
+  const fins = [], zs = [], types = new Map()
+  const tete = txt.slice(0, 200000)
+  const filaments = (/^; filament_colour = (.*)$/m.exec(tete)?.[1] || '#00AE42').split(';')
+  let fil = (parseInt(/^; filament: (\d+)/m.exec(tete)?.[1]) || 1) - 1
+  // Chemin de la tête : un point par mouvement, avec son temps, le nombre de traits déjà posés et l'action
+  const pts = [], temps = [], poses = [], actions = [], reperes = []
+  let pz = 0, vitesse = 3000, tps = 0, L = 0, P = 0, R = 0, action = ''
+  const aller = (x1, y1, z1, e) => {
+    const d = Math.hypot(x1 - x, y1 - y, z1 - pz)
+    if (e > 0 && (x1 !== x || y1 !== y)) trait(x1, y1)
+    tps += (d || Math.abs(e || 0)) / vitesse * 60
+    x = x1; y = y1; pz = z1
+    pts.push(x, y, pz); temps.push(tps); poses.push(n / 10); actions.push(e > 0 ? action : 'Déplacement')
+  }
+  let x = 0, y = 0, absolu = true, z = 0, h = .2, w = .42, c = 0, couche = 0
+  const trait = (x1, y1) => {
+    if (n + 10 > buf.length) { const b = new Float32Array(buf.length * 2); b.set(buf); buf = b }
+    buf.set([x, y, x1, y1, z, w, h, c, couche, fil], n); n += 10
+  }
+  const zone = /printable_area = .*?(\d+)x(\d+),0x\d+\s*$/m.exec(tete)
+  for (const l of txt.split('\n')) {
+    if (l[0] === ';') {
+      if (l.startsWith('; CHANGE_LAYER')) { if (couche) fins.push(n / 10); couche++ }
+      else if (l.startsWith('; Z_HEIGHT:')) zs[couche - 1] = z = +l.slice(11)
+      else if (l.startsWith('; LAYER_HEIGHT:')) h = +l.slice(15)
+      else if (l.startsWith('; LINE_WIDTH:')) w = +l.slice(13)
+      else if (l.startsWith('; FEATURE:')) {
+        const [nom, rvb] = COULEURS[l.slice(10).trim()] || AUTRE
+        action = nom
+        c = rvb[0] * 65536 + rvb[1] * 256 + rvb[2]
+        if (couche) types.set(nom, rvb)
+      }
+      continue
+    }
+    if (l.startsWith('G90')) absolu = true
+    else if (l.startsWith('G91')) absolu = false
+    else if (/^T\d/.test(l) && parseInt(l.slice(1)) < Math.min(16, filaments.length)) fil = parseInt(l.slice(1))
+    else if (l.startsWith('M73 ')) {
+      const v = c => +(new RegExp(c + '(\\d+)').exec(l)?.[1] ?? NaN)
+      L = v('L') || L; if (!isNaN(v('P'))) P = v('P'); if (!isNaN(v('R'))) R = v('R')
+      if (couche) reperes.push({ i: temps.length, L, P, R })
+    }
+    const g = /^G([0123]) /.exec(l)
+    if (!g) continue
+    const a = {}
+    for (const m of l.split(';')[0].matchAll(/([XYZEFIJ])(-?[\d.]+)/g)) a[m[1]] = +m[2]
+    const x1 = a.X === undefined ? x : absolu ? a.X : x + a.X
+    const y1 = a.Y === undefined ? y : absolu ? a.Y : y + a.Y
+    const z1 = a.Z === undefined ? pz : absolu ? a.Z : pz + a.Z
+    if (a.F) vitesse = a.F
+    if (couche) {
+      if (g[1] > 1 && a.E > 0) {
+        const cx = x + (a.I || 0), cy = y + (a.J || 0), r = Math.hypot(x - cx, y - cy)
+        const d = Math.atan2(y - cy, x - cx)
+        let s = Math.atan2(y1 - cy, x1 - cx) - d
+        if (g[1] == 2 && s >= 0) s -= 2 * Math.PI
+        if (g[1] == 3 && s <= 0) s += 2 * Math.PI
+        const k = Math.max(1, Math.ceil(Math.abs(s) / .3))
+        for (let i = 1; i < k; i++) aller(cx + r * Math.cos(d + s * i / k), cy + r * Math.sin(d + s * i / k), pz, a.E / k)
+      }
+      aller(x1, y1, z1, a.E)
+    } else { x = x1; y = y1; pz = z1 }
+  }
+  if (couche) fins.push(n / 10)
+  caler(temps, reperes)
+  const quand = new Float32Array(n / 5) // début et fin de pose de chaque trait
+  for (let i = 0; i < temps.length; i++) if (poses[i] > (poses[i - 1] || 0)) quand.set([temps[i - 1] ?? 0, temps[i]], poses[i] * 2 - 2)
+  return { quand, imprimante: /^; printer_model = (.*)$/m.exec(tete)?.[1].trim() || '', pts, temps, poses, actions, reperes, filaments, typePlateau: /^; curr_bed_type = (.*)$/m.exec(tete)?.[1] || '', data: buf.subarray(0, n), fins, zs, types, plateau: zone ? [+zone[1], +zone[2]] : [256, 256] }
+}
+
+// Le temps distance/vitesse ignore les accélérations : on l'étire pour que chaque
+// minute annoncée par le trancheur (M73 R) dure bien 60 s.
+function caler(temps, reperes) {
+  const brut = temps.slice(), ancres = []
+  for (const r of reperes) {
+    const d = ancres[ancres.length - 1]
+    if (r.i < brut.length && (!d || r.R < d.R && brut[r.i] > brut[d.i])) ancres.push(r)
+  }
+  for (let k = 0; k + 1 < ancres.length; k++) {
+    const a = ancres[k], b = ancres[k + 1], f = (a.R - b.R) * 60 / (brut[b.i] - brut[a.i]), t0 = temps[a.i]
+    for (let i = a.i + 1; i <= b.i; i++) temps[i] = t0 + (brut[i] - brut[a.i]) * f
+  }
+  const z = ancres[ancres.length - 1]
+  if (z) for (let i = z.i + 1, d = temps[z.i] - brut[z.i]; i < temps.length; i++) temps[i] = brut[i] + d
+}
+
+// Position estimée de la tête : dernier repère annoncé par l'imprimante + temps écoulé,
+// sans jamais dépasser le repère suivant, qu'elle n'a pas encore annoncé.
+// « avance » compense le retard avec lequel les repères arrivent.
+function position(m, e, ecoule, avance) {
+  const { reperes: r, temps } = m
+  let j = -1
+  for (let k = 0; k < r.length; k++)
+    if (r[k].L <= e.layer_num && r[k].P <= e.mc_percent && r[k].R >= e.mc_remaining_time) j = k
+  if (j < 0 || r[j].L !== e.layer_num) j = r.findIndex(k => k.L === e.layer_num)
+  if (j < 0 || r[j].i >= temps.length) return null
+  const fin = Math.min(r[j + 1]?.i ?? temps.length - 1, temps.length - 1), allure = (e.spd_mag || 100) / 100
+  const t = Math.min(temps[fin], temps[r[j].i] + ecoule * allure) + avance * allure
+  return moment(m, t, allure)
+}
+function moment({ temps, pts, poses, actions }, t, allure = 1) { // où en est la tête à l'instant t du G-code
+  const chercher = (t, a, b) => { while (a < b) { const c = a + b >> 1; if (temps[c] < t) a = c + 1; else b = c } return a }
+  const a = chercher(t, 0, temps.length - 1)
+  const p = Math.max(0, a - 1), d = temps[a] - temps[p], f = d > 0 ? Math.min(1, Math.max(0, (t - temps[p]) / d)) : 1
+  const de = pts.slice(p * 3, p * 3 + 3), vers = pts.slice(a * 3, a * 3 + 3)
+  return { i: a, t, debut: temps[p], allure, n: poses[p], pose: poses[a] > poses[p], de, ici: de.map((v, k) => v + (vers[k] - v) * f), action: actions[a] }
+}
+
+// --- WebGL : lumière et ombres communes à toute la scène ---
+const gl = $('vue').getContext('webgl2', { antialias: true })
+if (!gl) document.body.textContent = 'WebGL 2 est nécessaire.'
+const LUMIERE = [.42, -.55, .95].map((v, i, a) => v / Math.hypot(...a))
+const LAMPE = [284, 147, 70].map(v => v.toFixed(1))
+const ECLAIRAGE = `#version 300 es
+  precision highp float; precision highp sampler2DShadow;
+  uniform sampler2DShadow ombres; uniform mat4 ml; uniform vec3 oeil; uniform float pas;
+  uniform float lampe; // 1 = lumière de l'imprimante allumée
+  float eclaire(vec3 p) { // 1 = en pleine lumière, 0 = à l'ombre ; bords adoucis
+    vec3 q = (ml * vec4(p, 1)).xyz * .5 + .5; float s = 0.;
+    if (any(lessThan(q, vec3(0))) || any(greaterThan(q, vec3(1)))) return 1.;
+    for (int x = -2; x <= 2; x++) for (int y = -2; y <= 2; y++) s += texture(ombres, vec3(q.xy + vec2(x, y) * pas, q.z));
+    return s / 25.;
+  }
+  vec3 rendre(vec3 c, vec3 n, vec3 p, float brillant) {
+    vec3 L = vec3(${LUMIERE.map(v => v.toFixed(4))}), V = normalize(oeil - p);
+    if (dot(n, V) < 0.) n = -n;
+    float d = max(dot(n, L), 0.), o = d > 0. ? eclaire(p + n * .7) : 0.;
+    vec3 ciel = mix(vec3(.16, .15, .15), vec3(.36, .385, .43), n.z * .5 + .5);
+    float contre = max(dot(n, normalize(vec3(-.8, -.3, .25))), 0.) * .16; // petite lumière d'appoint à gauche
+    vec3 vl = vec3(${LAMPE}) - p; float dl = length(vl); vl /= dl; // ponytail: pas d'ombre portée pour la lampe, il faudrait une 2e carte d'ombres
+    float proj = lampe * smoothstep(.25, .8, dot(-vl, normalize(vec3(-170, -75, -62)))) * 7. / (1. + dl * dl / 14000.);
+    c = pow(c, vec3(2.2)) * ((ciel + contre + d * o * vec3(.76, .73, .68)) * (1. - .55 * lampe) + proj * max(dot(n, vl), 0.) * vec3(.78, .93, 1.))
+      + brillant * proj * .5 * pow(max(dot(n, normalize(vl + V)), 0.), 40.) * vec3(.78, .93, 1.);
+    c += brillant * (pow(max(dot(n, normalize(L + V)), 0.), 48.) * o + .12 * pow(1. - max(dot(n, V), 0.), 4.));
+    return pow(c, vec3(1. / 2.2));
+  }
+`
+function programme(vs, fs) {
+  const p = gl.createProgram(), lieux = {}
+  for (const [t, src] of [[gl.VERTEX_SHADER, '#version 300 es\n' + vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s)
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s))
+    gl.attachShader(p, s)
+  }
+  gl.linkProgram(p)
+  return { p, u: nom => lieux[nom] ??= gl.getUniformLocation(p, nom) }
+}
+const RIEN = '#version 300 es\nprecision mediump float; void main() {}'
+
+// Traits extrudés : une boîte par trait
+const TRAINEE = 3.5 // secondes avant que la couleur négative ait fini de s'effacer
+const codeRvb = nom => COULEURS[nom][1].reduce((a, v) => a * 256 + v, 0).toFixed(1)
+const VS_TRAIT = `
+  layout(location=0) in vec4 b; // le long, en travers, hauteur, 1 = dessus
+  layout(location=1) in vec4 p; layout(location=2) in vec3 d; layout(location=3) in vec3 e; layout(location=4) in vec2 quand;
+  uniform mat4 m; uniform float actuelle; uniform vec3 filaments[16]; uniform bool parType; uniform float instant, allure; uniform int supports; uniform vec3 dec;
+  out vec3 coul; out vec3 n; out vec3 pos; out vec3 negatif; out float age;
+  void main() {
+    bool support = e.x == ${codeRvb('Support')} || e.x == ${codeRvb('Support interface')};
+    if (support && supports == 1) { gl_Position = vec4(2, 2, 2, 1); return; } // masqué : hors de l'image
+    vec2 v = p.zw - p.xy; float L = length(v); vec2 u = L > 0. ? v / L : vec2(1, 0);
+    vec2 q = mix(p.xy, p.zw, b.x) + u * (b.x - .5) * d.y * .3 + vec2(-u.y, u.x) * b.y * d.y * .5;
+    vec3 c = vec3(floor(e.x / 65536.), mod(floor(e.x / 256.), 256.), mod(e.x, 256.)) / 255.;
+    int f = int(e.z); negatif = 1. - filaments[max(f, 0)];
+    age = (instant - mix(quand.x, quand.y, b.x)) / allure; // secondes depuis la pose
+    if (!parType && e.z >= 0.) c = filaments[f] * .9 + .07; // un filament noir garde un peu de relief
+    if (support && supports == 2) c = vec3(1, .1, .75);
+    coul = e.y == actuelle ? mix(c, vec3(1), parType ? .35 : .1) : c;
+    n = b.w > .9 ? vec3(0, 0, 1) : vec3(vec2(-u.y, u.x) * sign(b.y), .25);
+    pos = vec3(q, d.x - d.z * (1. - b.z)) + dec;
+    gl_Position = m * vec4(pos, 1);
+  }`
+const pTrait = programme(VS_TRAIT, ECLAIRAGE + `in vec3 coul; in vec3 n; in vec3 pos; in vec3 negatif; in float age; out vec4 o;
+  void main() { // la traînée se fond peu à peu dans la couleur du filament
+    o = vec4(mix(negatif, rendre(coul, normalize(n), pos, .22), smoothstep(.8, ${TRAINEE.toFixed(1)}, age)), 1);
+  }`)
+const pTraitOmbre = programme(VS_TRAIT, RIEN)
+const quad = (a, b, c, d) => [a, b, c, a, c, d].flat()
+const boite = new Float32Array([
+  quad([0, -1, 1, 1], [1, -1, 1, 1], [1, 1, 1, 1], [0, 1, 1, 1]),
+  quad([0, -1, 0, 0], [1, -1, 0, 0], [1, -1, 1, 0], [0, -1, 1, 0]),
+  quad([0, 1, 0, 0], [1, 1, 0, 0], [1, 1, 1, 0], [0, 1, 1, 0]),
+].flat())
+function objet(data, quand) {
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao)
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, boite, gl.STATIC_DRAW)
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0)
+  const buf = gl.createBuffer()
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW)
+  for (const [i, taille, deb] of [[1, 4, 0], [2, 3, 16], [3, 3, 28]]) {
+    gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, taille, gl.FLOAT, false, 40, deb); gl.vertexAttribDivisor(i, 1)
+  }
+  const bufQuand = gl.createBuffer()
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufQuand); gl.bufferData(gl.ARRAY_BUFFER, quand, gl.STATIC_DRAW)
+  gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 2, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(4, 1)
+  return { vao, buf, bufQuand, n: data.length / 10 }
+}
+const outil = objet(new Float32Array(10), new Float32Array(2)) // le trait en train d'être posé
+function placerTrait(p) {
+  outil.n = p.pose ? 1 : 0
+  if (!p.pose) return
+  const m = modele.data.subarray(p.n * 10, p.n * 10 + 10)
+  gl.bindBuffer(gl.ARRAY_BUFFER, outil.buf)
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array([p.de[0], p.de[1], p.ici[0], p.ici[1], m[4], m[5], m[6], m[7], m[8], m[9]]))
+  gl.bindBuffer(gl.ARRAY_BUFFER, outil.bufQuand); gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array([p.debut, p.t]))
+}
+
+// --- Pièces pleines : plateau, tête, imprimante ---
+const VS_PIECE = `
+  layout(location=0) in vec3 p; layout(location=1) in vec3 no; layout(location=2) in vec2 t; layout(location=3) in vec3 c;
+  uniform mat4 m; uniform vec3 dec; out vec3 coul; out vec2 uv; out vec3 n; out vec3 pos;
+  void main() { coul = c; n = no; uv = t; pos = p + dec; gl_Position = m * vec4(pos, 1); }`
+const pPiece = programme(VS_PIECE, ECLAIRAGE + `in vec3 coul; in vec2 uv; in vec3 n; in vec3 pos; out vec4 o;
+  uniform sampler2D img; uniform int genre; uniform float brillant; // genre : 0 = uni, 1 = plateau, 2 = sol (ombre seule)
+  void main() {
+    if (genre == 2) { float a = (1. - eclaire(pos)) * .42 * smoothstep(900., 250., length(pos.xy - 150.)); o = vec4(0, 0, 0, a); return; }
+    if (genre == 4) { o = vec4(mix(vec3(.45, .47, .5), vec3(.93, .98, 1), lampe), 1); return; } // verre de la lampe
+    if (genre == 3) { o = vec4(texture(img, uv).rgb, 1); return; } // écran lumineux
+    o = vec4(rendre(genre == 1 ? texture(img, uv).rgb : coul, normalize(n), pos, brillant), 1);
+  }`)
+const pPieceOmbre = programme(VS_PIECE, RIEN)
+const attributs = () => { for (const [i, n, d] of [[0, 3, 0], [1, 3, 12], [2, 2, 24], [3, 3, 32]]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 44, d) } }
+function maillage(t) {
+  const vao = gl.createVertexArray(), buf = gl.createBuffer(); gl.bindVertexArray(vao)
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(t), gl.STATIC_DRAW); attributs()
+  return { vao, buf, n: t.length / 11 }
+}
+const point = (t, c, p, n) => t.push(p[0], p[1], p[2], n[0], n[1], n[2], 0, 0, (c >> 16) / 255, (c >> 8 & 255) / 255, (c & 255) / 255)
+const norme = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l) }
+function tri(t, c, a, b, d) { // facette plate
+  const v = b.map((x, i) => x - a[i]), w = d.map((x, i) => x - a[i])
+  const n = norme([v[1] * w[2] - v[2] * w[1], v[2] * w[0] - v[0] * w[2], v[0] * w[1] - v[1] * w[0]])
+  for (const p of [a, b, d]) point(t, c, p, n)
+}
+const face = (t, c, a, b, d, e) => { tri(t, c, a, b, d); tri(t, c, a, d, e) }
+const lisse = (t, c, q) => { for (const i of [0, 1, 2, 0, 2, 3]) point(t, c, ...q[i]) } // q : 4 x [position, normale]
+function pave(t, c, x, y, z, X, Y, Z, r = 2) { // boîte aux arêtes arrondies de rayon r
+  const a = [x, y, z], b = [X, Y, Z]; r = Math.min(r, ...a.map((v, i) => (b[i] - v) / 2.01))
+  const pas = i => [0, .12, .4, 1].map(k => a[i] + r * k).concat([1, .4, .12, 0].map(k => b[i] - r * k))
+  const S = p => { const q = p.map((v, i) => Math.min(b[i] - r, Math.max(a[i] + r, v))), n = norme(p.map((v, i) => v - q[i])); return [q.map((v, i) => v + n[i] * r), n] }
+  for (const k of [0, 1, 2]) for (const h of [a[k], b[k]]) {
+    const i = (k + 1) % 3, j = (k + 2) % 3, U = pas(i), W = pas(j), P = (u, w) => { const p = []; p[k] = h; p[i] = u; p[j] = w; return S(p) }
+    for (let m = 0; m < 7; m++) for (let n = 0; n < 7; n++) lisse(t, c, [P(U[m], W[n]), P(U[m + 1], W[n]), P(U[m + 1], W[n + 1]), P(U[m], W[n + 1])])
+  }
+}
+function tour(t, c, axe, [x, y, z], profil, N = 48) { // solide de révolution ; profil : [rayon, hauteur]…
+  const place = (u, v, h) => axe === 0 ? [h, u, v] : axe === 1 ? [u, h, v] : [u, v, h]
+  for (let k = 0; k + 1 < profil.length; k++) {
+    const [r, h] = profil[k], [R, H] = profil[k + 1], l = Math.hypot(R - r, H - h) || 1, nr = (H - h) / l, nh = (r - R) / l
+    const S = (i, r, h) => { const a = i / N * 2 * Math.PI, u = Math.cos(a), v = Math.sin(a), p = place(u * r, v * r, h); return [[p[0] + x, p[1] + y, p[2] + z], place(u * nr, v * nr, nh)] }
+    for (let i = 0; i < N; i++) lisse(t, c, [S(i, r, h), S(i + 1, r, h), S(i + 1, R, H), S(i, R, H)])
+  }
+}
+const cylindre = (t, c, axe, o, r, l, e = 1) => tour(t, c, axe, o, [[0, 0], [r - e, 0], [r, e], [r, l - e], [r - e, l], [0, l]])
+
+// Plateau : la forme et le logo viennent de Bambu Studio
+let plateau, bords // bords : [x0, y0, x1, y1] de la plaque, languettes comprises
+function poserPlateau(t) { // étale la texture sur toute la plaque
+  bords = [1e9, 1e9, -1e9, -1e9]
+  for (let i = 0; i < t.length; i += 11) for (const k of [0, 1]) { bords[k] = Math.min(bords[k], t[i + k]); bords[k + 2] = Math.max(bords[k + 2], t[i + k]) }
+  for (let i = 0; i < t.length; i += 11) for (const k of [0, 1]) t[i + 6 + k] = (t[i + k] - bords[k]) / (bords[k + 2] - bords[k])
+  plateau = maillage(t)
+}
+const plaque = (L, H) => { const t = []; face(t, 0xffffff, [0, 0, 0], [L, 0, 0], [L, H, 0], [0, H, 0]); poserPlateau(t) }
+plaque(256, 256)
+async function chargerPlateau(m) { // la vraie forme si Bambu Studio est installé, sinon une plaque simple
+  try {
+    const r = await fetch('/plateau.stl?' + encodeURIComponent(m.imprimante))
+    if (!r.ok) throw 0
+    const d = new DataView(await r.arrayBuffer()), t = []
+    for (let i = 0, n = d.getUint32(80, true); i < n; i++)
+      tri(t, 0xffffff, ...[0, 1, 2].map(s => [0, 1, 2].map(k => d.getFloat32(96 + 50 * i + 12 * s + 4 * k, true))))
+    poserPlateau(t)
+  } catch { plaque(...m.plateau) }
+  texturer(m.typePlateau)
+}
+const image = gl.createTexture()
+const logo = new Image(); logo.src = '/logo.svg'
+let couleurPlateau = localStorage.plateau || '#5a4d3b', typePlateau = '' // brun foncé, relevé sur la caméra
+$('couleurPlateau').value = couleurPlateau
+$('couleurPlateau').onchange = e => { localStorage.plateau = couleurPlateau = e.target.value; texturer(typePlateau) }
+async function texturer(type = '') {
+  const c = document.createElement('canvas'), g = c.getContext('2d'); const [W, H] = [c.width, c.height] = [4 * (bords[2] - bords[0]) | 0, 4 * (bords[3] - bords[1]) | 0] // 4 px par mm
+  typePlateau = type
+  const fond = couleurPlateau, clair = parseInt(fond.slice(1, 3), 16) + 2 * parseInt(fond.slice(3, 5), 16) + parseInt(fond.slice(5), 16) > 560
+  const trait = clair ? '#3a3a3a' : '#d8d2c6'
+  g.fillStyle = fond; g.fillRect(0, 0, W, H)
+  for (let i = 0; i < W * H / 12; i++) { g.fillStyle = i % 2 ? '#ffffff16' : '#0000001c'; g.fillRect(Math.random() * W, Math.random() * H, 2, 2) }
+  g.fillStyle = trait; g.font = '600 20px system-ui'
+  g.save(); g.translate(30, H - 204); g.rotate(-Math.PI / 2); g.fillText('Bambu ' + (type || 'Plate'), 0, 0); g.restore()
+  try {
+    await logo.decode()
+    const l = document.createElement('canvas'), h = l.getContext('2d'); l.width = 400; l.height = 415
+    h.drawImage(logo, 0, 0, 400, 415); h.globalCompositeOperation = 'source-in'; h.fillStyle = trait; h.fillRect(0, 0, 400, 415)
+    g.globalAlpha = .55; g.drawImage(l, (W - 400) / 2, (H - 415) / 2)
+  } catch {}
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, image); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c)
+  gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+  dessiner()
+}
+texturer()
+
+// Imprimante A1 redessinée, aux proportions approchées (aucun modèle 3D officiel n'est fourni).
+// Comme la vraie : le plateau avance en Y, le portique monte en Z, la tête glisse en X. Buse à l'origine.
+const YB = 128, CLAIR = 0xdcdee0, GRIS = 0x9a9fa5, NOIR = 0x2b2d30, METAL = 0xb9bdc2, LAITON = 0xd9a441
+const pieces = f => { const t = []; f(t); return maillage(t) }
+const BOBINE = [64, 187, 474] // flanc gauche, axe en x
+const chassis = pieces(t => {
+  pave(t, CLAIR, -45, -22, -76, 301, 292, -38, 14); pave(t, NOIR, -36, -12, -84, 292, 282, -72, 4)
+  for (const x of [-30, 262]) for (const y of [-2, 250]) cylindre(t, 0x1d1e20, 2, [x + 12, y + 12, -88], 11, 8) // pieds
+  for (const x of [46, 202]) { pave(t, NOIR, x, -10, -40, x + 8, 280, -34, 1); cylindre(t, METAL, 1, [x + 4, -6, -31], 4, 282) } // rails
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) cylindre(t, 0x3a3c40, 0, [300.4, 20 + i * 7, -66 + j * 6], 1.8, 1, .2) // aérations
+  for (const x of [-76, 296]) {
+    pave(t, CLAIR, x, 166, -78, x + 36, 208, 366, 7); pave(t, GRIS, x - 2, 160, -86, x + 38, 214, -52, 6)
+    pave(t, NOIR, x + 14, 164.6, -40, x + 22, 168, 340, 1); cylindre(t, METAL, 2, [x + 18, 163, -45], 3, 390) // glissière et vis
+  }
+  pave(t, CLAIR, -78, 164, 346, 334, 210, 378, 8); pave(t, GRIS, 100, 163, 356, 156, 166, 368, 1)
+  // écran, sur un bras à droite
+  pave(t, GRIS, 296, -24, -62, 318, 4, -30, 4); pave(t, NOIR, 246, -47, -56, 364, -34, 22, 5)
+  pave(t, NOIR, 288, 134, 56, 310, 160, 84, 4) // lampe et caméra
+  pave(t, GRIS, 82, 178, 374, 102, 196, 474, 5); cylindre(t, GRIS, 0, [56, BOBINE[1], BOBINE[2]], 24, 76, 2) // support de bobine
+})
+const E = [251, 359, -51, 17], ecran = pieces(t => { // dalle, texture de 0 à 1
+  for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) t.push(E[0] + u * (E[1] - E[0]), -47.3, E[2] + v * (E[3] - E[2]), 0, -1, 0, u, v, 1, 1, 1)
+})
+const verre = pieces(t => cylindre(t, 0xffffff, 0, [286.5, 147, 70], 8, 2))
+const texEcran = gl.createTexture(), toile = document.createElement('canvas'); toile.width = 864; toile.height = 544
+let peint = ''
+function peindreEcran(pct, etat, couche, reste) {
+  if (peint === (peint = [pct, etat, couche, reste].join())) return
+  const g = toile.getContext('2d'); g.fillStyle = '#0d1014'; g.fillRect(0, 0, 864, 544)
+  g.fillStyle = '#fff'; g.textBaseline = 'alphabetic'; g.font = '700 250px system-ui'
+  g.fillText(pct == null ? '–' : pct, 48, 270); const l = g.measureText(pct == null ? '–' : pct).width
+  g.font = '500 110px system-ui'; g.fillStyle = '#9fb0bd'; g.fillText('%', 64 + l, 270)
+  g.fillStyle = '#26303a'; g.beginPath(); g.roundRect(52, 322, 760, 34, 17); g.fill()
+  g.fillStyle = '#00c04b'; g.beginPath(); g.roundRect(52, 322, Math.max(34, 7.6 * (pct || 0)), 34, 17); g.fill()
+  g.font = '500 54px system-ui'; g.fillStyle = '#e8edf2'; g.fillText(couche, 52, 434); g.fillStyle = '#9fb0bd'; g.fillText(reste === '–' ? etat : tr('Reste {duree}', { duree: reste }), 52, 502)
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texEcran); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, toile); gl.generateMipmap(gl.TEXTURE_2D)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+  dessiner()
+}
+const dessousPlateau = pieces(t => {
+  pave(t, METAL, 0, 0, -9, 256, 256, -.6, 2.5); pave(t, NOIR, 36, 50, -30, 220, 206, -9, 5)
+  for (const x of [50, 206]) for (const y of [70, 170]) pave(t, GRIS, x - 9, y, -37, x + 9, y + 26, -26, 3)
+})
+const portique = pieces(t => {
+  pave(t, CLAIR, -88, 37, 40, 336, 60, 74, 5); cylindre(t, METAL, 0, [-80, 35.5, 66], 2.6, 408); cylindre(t, METAL, 0, [-80, 35.5, 48], 2.6, 408)
+  for (let i = 0; i <= 25; i++) pave(t, 0x7d8288, i * 10 + 2, 36.4, 53, i * 10 + 2.8, 37.4, i % 5 ? 57 : 61, .2) // graduations
+  pave(t, NOIR, 318, 26, 24, 358, 82, 92, 7); pave(t, CLAIR, 356, 36, 34, 361, 72, 82, 2)
+  cylindre(t, 0x1f2123, 2, [346, 33, 86], 4.4, 8); cylindre(t, 0x1f2123, 0, [354, 72, 34], 4.6, 8) // passe-câbles
+  pave(t, NOIR, -96, 20, 28, -66, 70, 80, 6); pave(t, 0xd8d8d8, -72, 6, 4, -52, 34, 14, 3) // purge
+})
+const teteA1 = pieces(t => {
+  pave(t, NOIR, -27, -30, 9, 27, 32, 26, 6); pave(t, NOIR, -13, -46, 10, 13, -20, 20, 5) // capot et bec
+  pave(t, CLAIR, -25, -26, 24, 25, 36, 96, 7); pave(t, NOIR, -20, -28, 34, 20, -24, 84, 5)
+  tour(t, LAITON, 1, [0, -28, 59], [[0, -4], [9, -4], [9, -5.5], [14, -5.5], [15.5, -4], [15.5, 1]]); cylindre(t, 0x8c6a26, 1, [0, -33.4, 59], 4, 2)
+  pave(t, GRIS, 25, -6, 40, 28, 24, 82, 1); for (let i = 0; i < 5; i++) pave(t, NOIR, 27.4, -2, 46 + i * 7, 28.6, 20, 49 + i * 7, .4)
+  cylindre(t, 0x1f2123, 2, [16, 32, 74], 4.4, 12); cylindre(t, NOIR, 2, [0, 6, 94], 7, 12); cylindre(t, METAL, 2, [0, 6, 104], 4, 12)
+})
+const buse = pieces(t => tour(t, LAITON, 2, [0, 0, 0], [[0, 0], [.6, 0], [3.2, 3.2], [4.2, 3.2], [4.2, 6], [3, 6], [3, 8], [6, 8], [6, 14], [0, 14]], 32))
+const bloc = pieces(t => { pave(t, CLAIR, -9, -9, 9, 9, 9, 24, 3); cylindre(t, NOIR, 2, [0, 0, 24], 3, 8) }) // tête réduite, sans l'imprimante
+let bobine = null, bobines = ''
+const placeBobine = (i, n) => n === 1 ? BOBINE : [128 - Math.min(n, 4) * 42 + i % 4 * 84 + 10, BOBINE[1] + (i >> 2) * 206, BOBINE[2]]
+function placerBobines(couleurs) { // une par filament, par rangées de quatre
+  if (bobines === (bobines = couleurs.join())) return
+  if (bobine) { gl.deleteBuffer(bobine.buf); gl.deleteVertexArray(bobine.vao) }
+  bobine = pieces(t => couleurs.forEach((c, i) => {
+    const B = placeBobine(i, couleurs.length)
+    if (couleurs.length > 1) { cylindre(t, GRIS, 0, [B[0] - 8, B[1], B[2]], 24, 78, 2); pave(t, GRIS, B[0] + 66, B[1] - 8, 374, B[0] + 74, B[1] + 8, B[2], 3) }
+    for (const d of [0, 60]) tour(t, 0x6b7076, 0, B, [[26, d], [98, d], [100, d + 1], [100, d + 3], [98, d + 4], [26, d + 4], [26, d]])
+    const profil = [[26, 4]]; for (let h = 5; h < 60; h += 2.2) profil.push([86, h], [87.6, h + 1.1]); profil.push([26, 60]) // spires
+    tour(t, c, 0, B, profil)
+  }))
+}
+// Tubes souples : courbe de Bézier de A à D, recalculée à chaque image pour suivre la machine
+const N_TUBE = 40, C_TUBE = 10
+const souple = nb => maillage(new Array(11 * 6 * N_TUBE * C_TUBE * nb).fill(0))
+const remplir = (o, t) => { gl.bindBuffer(gl.ARRAY_BUFFER, o.buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(t)) }
+function tube(t, c, rayon, A, B, C, D) {
+  const pt = s => [0, 1, 2].map(i => (1 - s) ** 3 * A[i] + 3 * s * (1 - s) ** 2 * B[i] + 3 * s * s * (1 - s) * C[i] + s ** 3 * D[i])
+  const croix = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+  let u = null, avant = null
+  for (let k = 0; k <= N_TUBE; k++) {
+    const s = k / N_TUBE, p = pt(s), a = pt(Math.max(0, s - .01)), b = pt(Math.min(1, s + .01)), d = norme(b.map((v, i) => v - a[i]))
+    // on fait glisser le repère le long de la courbe pour éviter toute torsion
+    u ??= norme(croix(d, Math.abs(d[0]) < .8 ? [1, 0, 0] : [0, 1, 0]))
+    const e = u[0] * d[0] + u[1] * d[1] + u[2] * d[2]; u = norme(u.map((q, i) => q - e * d[i]))
+    const v = croix(d, u)
+    const ici = Array.from({ length: C_TUBE + 1 }, (_, j) => { const a = j / C_TUBE * 2 * Math.PI, n = u.map((q, i) => q * Math.cos(a) + v[i] * Math.sin(a)); return [p.map((q, i) => q + n[i] * rayon), n] })
+    if (avant) for (let j = 0; j < C_TUBE; j++) lisse(t, c, [avant[j], avant[j + 1], ici[j + 1], ici[j]])
+    avant = ici
+  }
+}
+const fils = souple(16), cables = souple(4)
+function placerFils(x, z, couleurs) { // quittent l'avant des bobines et descendent jusqu'à l'entrée de la tête
+  const t = [], n = couleurs.length
+  couleurs.forEach((c, i) => {
+    const B = placeBobine(i, n), A = [B[0] + 30, B[1] - 87, B[2]], D = [x + (i - (n - 1) / 2) * 3.4, YB + 6, z + 114], h = Math.max(60, (A[2] - D[2]) * .55)
+    tube(t, c, 1.5, A, [A[0], A[1] - 6, A[2] - h], [D[0], D[1], D[2] + h], D)
+  })
+  remplir(fils, t); fils.n = t.length / 11
+}
+function placerCables(x, z, dy) {
+  const t = [], gaine = 0x1f2123, arche = 70 + (338 - x) * .22
+  // tête → boîtier droit du portique : une arche qui s'ouvre et se referme avec X
+  tube(t, gaine, 2.8, [x + 16, YB + 32, z + 84], [x + 18, YB + 24, z + 84 + arche], [345, YB + 18, z + 88 + arche], [346, YB + 33, z + 90])
+  // boîtier droit → socle : une boucle qui se tend quand le portique monte
+  tube(t, gaine, 3.2, [354, YB + 72, z + 34], [430, YB + 96, z - 10], [400, 262, -92], [300, 262, -60])
+  // plateau chauffant → arrière du socle
+  tube(t, gaine, 2.6, [150, 250 + dy, -12], [150, 330 + dy, -8], [168, 350, -58], [168, 286, -58])
+  // alimentation
+  tube(t, gaine, 3.4, [250, 288, -64], [250, 380, -60], [330, 380, -86], [470, 420, -84.5])
+  remplir(cables, t)
+}
+const sol = pieces(t => face(t, 0, [-900, -900, 0], [1150, -900, 0], [1150, 1150, 0], [-900, 1150, 0]))
+
+// Carte d'ombres : la scène vue depuis la lumière
+const T_OMBRE = 4096, ombres = gl.createTexture(), fbo = gl.createFramebuffer()
+gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, ombres)
+gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, T_OMBRE, T_OMBRE)
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE)
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, ombres, 0)
+gl.drawBuffers([gl.NONE]); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.activeTexture(gl.TEXTURE0)
+function matriceLumiere(centre, r) {
+  const Z = LUMIERE, X = norme([-Z[1], Z[0], 0]), Y = [Z[1] * X[2] - Z[2] * X[1], Z[2] * X[0] - Z[0] * X[2], Z[0] * X[1] - Z[1] * X[0]]
+  const dot = v => v[0] * centre[0] + v[1] * centre[1] + v[2] * centre[2], m = []
+  for (let i = 0; i < 3; i++) m.push(X[i] / r, Y[i] / r, -Z[i] / (2 * r), 0)
+  return new Float32Array([...m, -dot(X) / r, -dot(Y) / r, dot(Z) / (2 * r), 1])
+}
+
+let modele = null, traits = null, mode = 'virtuelle', avecImprimante = localStorage.imprimante === 'oui'
+let rot = -.6, incl = .9, dist = 420, cible = [128, 128, 10], prevu = false
+let glisse = [0, 0] // déplacement manuel de la vue, ajouté au point visé
+function cadrerImprimante() { rot = -.55; incl = 1.2; dist = 1000; glisse = [0, 0] }
+function viser(couche, machine) { // vise le milieu de la couche affichée, en douceur ; vrai si la vue bouge encore
+  const c = modele?.centres[couche - 1]
+  if (!c) return false
+  // avec l'imprimante, le plateau va et vient : on vise sa position moyenne, sinon toute la vue tremblerait
+  const but = [c[0] + glisse[0], (machine ? YB : c[1]) + glisse[1], modele.zs[couche - 1]]
+  const reste = Math.hypot(...but.map((v, i) => v - cible[i])), k = saut || reste < .05 ? 1 : .15
+  saut = false; cible = cible.map((v, i) => v + (but[i] - v) * k)
+  return k < 1
+}
+let saut = true // premier cadrage immédiat
+if (avecImprimante) cadrerImprimante()
+function matrice() {
+  const a = innerWidth / innerHeight, f = 2.4, n = 5, F = 4000
+  const [cr, sr, ci, si] = [Math.cos(rot), Math.sin(rot), Math.cos(incl), Math.sin(incl)]
+  const X = [cr, sr, 0], Y = [-sr * ci, cr * ci, si], Z = [sr * si, -cr * si, ci] // axes de la caméra
+  const dot = v => v[0] * cible[0] + v[1] * cible[1] + v[2] * cible[2]
+  const k = -(F + n) / (F - n), q = -2 * F * n / (F - n), tz = -dot(Z) - dist, m = []
+  // centre la scène entre le panneau de gauche et la jauge quand la fenêtre est assez large
+  const dx = innerWidth > 1000 ? ($('info').offsetWidth + 16 - $('jauge').offsetWidth - 16) / innerWidth : 0
+  for (let i = 0; i < 3; i++) m.push(X[i] * f / a - Z[i] * dx, Y[i] * f, Z[i] * k, -Z[i])
+  return { m: new Float32Array([...m, -dot(X) * f / a - tz * dx, -dot(Y) * f, tz * k + q, -tz]), oeil: cible.map((v, i) => v + Z[i] * dist) }
+}
+
+const tete = () => modele && vu !== null ? moment(modele, vu) : modele && direct && mode !== 'types' && dernier.layer_num && dernier.gcode_state !== 'FINISH' ? position(modele, dernier, ecoule(), avance) : null
+const estA1 = () => !modele || modele.imprimante === 'Bambu Lab A1' // seul modèle dessiné
+const machineVisible = () => avecImprimante && estA1()
+function dessiner() {
+  if (prevu) return
+  prevu = true
+  requestAnimationFrame(() => {
+    prevu = false
+    const c = $('vue'), r = Math.min(2, devicePixelRatio), L = innerWidth * r | 0, H = innerHeight * r | 0
+    if (c.width !== L || c.height !== H) { c.width = L; c.height = H }
+    const couche = +$('curseur').value, q = tete(), p = mode === 'types' ? null : q
+    if (p) placerTrait(p)
+    const nb = q ? q.n : modele ? modele.fins[couche - 1] : 0
+    if (performance.now() - dernierGeste > 400) {
+      dernierGeste = performance.now()
+      $('c-action').textContent = p ? tr(p.action || 'Autre') : '–'
+      $('c-tete').textContent = p ? `X ${p.ici[0].toFixed(0)}  Y ${p.ici[1].toFixed(0)}` : '–'
+    }
+    const machine = machineVisible() && mode === 'virtuelle'
+    const ici = p ? p.ici : [-30, YB, modele ? modele.zs[couche - 1] + 5 : 5] // sans suivi, tête garée à gauche
+    const dy = machine ? YB - ici[1] : 0
+    const liste = [[plateau, [0, dy, 0], 1, .05]] // pièce, décalage, genre, brillance
+    if (machine) {
+      const teintes = modele?.utilises.length ? modele.utilises.map(f => [0, 1, 2].reduce((a, i) => a * 256 + Math.round(14 + modele.rvb[f * 3 + i] * 241), 0)) : [0x888888]
+      placerBobines(teintes); placerFils(ici[0], ici[2], teintes); placerCables(ici[0], ici[2], dy)
+      const haut = [ici[0], YB, ici[2]]
+      liste.push([dessousPlateau, [0, dy, 0], 0, .3], [chassis, [0, 0, 0], 0, .25], [portique, [0, YB, ici[2]], 0, .3],
+        [teteA1, haut, 0, .35], [buse, haut, 0, .8], [ecran, [0, 0, 0], 3, 0], [verre, [0, 0, 0], 4, 0], [bobine, [0, 0, 0], 0, .3], [fils, [0, 0, 0], 0, .4], [cables, [0, 0, 0], 0, .25])
+    } else if (p) liste.push([buse, ici, 0, .8], [bloc, ici, 0, .35])
+    const lots = [[traits, nb], [outil, p ? outil.n : 0]].filter(([o, n]) => o && n)
+    const pieces = (P, ombre) => {
+      for (const [o, dec, genre, brillant] of liste) {
+        gl.uniform3fv(P.u('dec'), dec)
+        if (!ombre) { gl.uniform1i(P.u('genre'), genre); gl.uniform1f(P.u('brillant'), brillant); gl.bindTexture(gl.TEXTURE_2D, genre === 3 ? texEcran : image) }
+        gl.bindVertexArray(o.vao); gl.drawArrays(gl.TRIANGLES, 0, o.n)
+      }
+    }
+    const depots = (P, m) => {
+      gl.useProgram(P.p); gl.uniformMatrix4fv(P.u('m'), false, m); gl.uniform3f(P.u('dec'), 0, dy, 0)
+      gl.uniform1f(P.u('actuelle'), couche); gl.uniform1i(P.u('parType'), mode === 'types')
+      if (modele) gl.uniform3fv(P.u('filaments'), modele.rvb)
+      gl.uniform1i(P.u('supports'), $('sansSupports').checked ? 1 : $('supportsVifs').checked ? 2 : 0)
+      gl.uniform1f(P.u('instant'), p ? p.t : 1e9); gl.uniform1f(P.u('allure'), p ? p.allure : 1)
+      for (const [o, n] of lots) {
+        gl.bindVertexArray(o.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 18, n)
+      }
+    }
+    const [L2, H2] = (modele?.plateau || [256, 256]).map(v => v / 2), haut = modele ? modele.zs[modele.zs.length - 1] : 0
+    const rayon = machine ? 480 : Math.hypot(L2, H2, haut / 2) * 1.12, ml = matriceLumiere(machine ? [128, 128, 220] : [L2, H2, haut / 2], rayon)
+    gl.enable(gl.DEPTH_TEST); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, T_OMBRE, T_OMBRE); gl.clear(gl.DEPTH_BUFFER_BIT)
+    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2, 4)
+    gl.useProgram(pPieceOmbre.p); gl.uniformMatrix4fv(pPieceOmbre.u('m'), false, ml); pieces(pPieceOmbre, true)
+    depots(pTraitOmbre, ml)
+    gl.disable(gl.POLYGON_OFFSET_FILL)
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, L, H); gl.clearColor(0, 0, 0, 0)
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.bindTexture(gl.TEXTURE_2D, ombres)
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, image)
+    if (viser(couche, machine)) setTimeout(dessiner)
+    const { m, oeil } = matrice()
+    for (const P of [pTrait, pPiece]) {
+      gl.useProgram(P.p); gl.uniform1i(P.u('ombres'), 1); gl.uniformMatrix4fv(P.u('ml'), false, ml)
+      gl.uniform1f(P.u('lampe'), mode === 'virtuelle' && estA1() && dernier.lumiere === 'on' ? 1 : 0)
+      gl.uniform3fv(P.u('oeil'), oeil); gl.uniform1f(P.u('pas'), 1.3 / T_OMBRE)
+    }
+    gl.uniformMatrix4fv(pPiece.u('m'), false, m); gl.uniform1i(pPiece.u('img'), 0)
+    pieces(pPiece)
+    depots(pTrait, m)
+    gl.useProgram(pPiece.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+    gl.uniform3f(pPiece.u('dec'), 0, 0, machine ? -88 : -1.5); gl.uniform1i(pPiece.u('genre'), 2)
+    gl.bindVertexArray(sol.vao); gl.drawArrays(gl.TRIANGLES, 0, sol.n); gl.disable(gl.BLEND)
+  })
+}
+
+const vue = $('vue')
+vue.oncontextmenu = e => e.preventDefault()
+vue.onpointerdown = e => vue.setPointerCapture(e.pointerId)
+vue.onpointermove = e => {
+  if (!e.buttons) return
+  if (e.buttons === 1 && !e.shiftKey) {
+    rot -= e.movementX * .008; incl = Math.min(1.57, Math.max(0, incl - e.movementY * .008))
+  } else {
+    const k = dist / innerHeight * .85, dx = -e.movementX * k, dy = e.movementY * k
+    const vx = Math.cos(rot) * dx - Math.sin(rot) * dy, vy = Math.sin(rot) * dx + Math.cos(rot) * dy
+    glisse[0] += vx; glisse[1] += vy; cible[0] += vx; cible[1] += vy
+  }
+  dessiner()
+}
+vue.addEventListener('wheel', e => { e.preventDefault(); dist = Math.min(2200, Math.max(15, dist * Math.exp(e.deltaY * .002))); dessiner() }, { passive: false })
+onresize = dessiner
+
+// --- Suivi ---
+let dernierGeste = 0, recu = 0, fige = null
+function ecoule() { // secondes depuis le dernier repère, figées si l'impression est en pause
+  const s = (dernier.age || 0) + (performance.now() - recu) / 1000
+  if (dernier.gcode_state === 'RUNNING') fige = s
+  return fige ?? 0
+}
+let avance = parseFloat(localStorage.avance ?? 3.5) // mesuré à l'œil sur une A1
+$('avance').value = avance
+$('avance').oninput = e => { if (e.target.validity.valid && e.target.value) localStorage.avance = avance = +e.target.value }
+const VUES = ['virtuelle', 'types']
+function choisirVue(v) {
+  mode = v
+  for (const b of VUES) $(b).setAttribute('aria-pressed', b === v)
+  $('legende').hidden = v !== 'types'; $('reglage').hidden = v === 'types'
+  $('optimp').hidden = v !== 'virtuelle' || !estA1()
+  dernierGeste = 0; dessiner()
+}
+$('imprimante').checked = avecImprimante
+$('imprimante').onchange = e => {
+  avecImprimante = e.target.checked; localStorage.imprimante = avecImprimante ? 'oui' : 'non'
+  if (avecImprimante) cadrerImprimante(); else { incl = .9; cadrer() }
+  dessiner()
+}
+for (const [a, b] of [['sansSupports', 'supportsVifs'], ['supportsVifs', 'sansSupports']])
+  $(a).onchange = () => { if ($(a).checked) $(b).checked = false; dessiner() } // l'un ou l'autre
+for (const v of VUES) $(v).onclick = () => choisirVue(v)
+setInterval(() => { if (direct && mode === 'virtuelle' && modele && dernier.gcode_state === 'RUNNING') dessiner() }, 50)
+let vu = null // instant choisi avec le curseur des heures, sinon null
+let direct = true, charge = null, manuel = null, enCours = false, dernier = {}
+const hm = m => m >= 60 ? tr('{h} h {m} min', { h: Math.floor(m / 60), m: m % 60 }) : tr('{m} min', { m })
+function heure() { // heure du moment affiché : instant choisi, sinon fin de la couche choisie
+  if (!modele) return
+  const e = dernier, k = +$('curseur').value, T = vu ?? modele.quand[modele.fins[k - 1] * 2 - 1] ?? 0
+  const p = e.gcode_state === 'RUNNING' && e.layer_num && (!manuel || manuel === e.choisi) && position(modele, e, ecoule(), avance)
+  $('horloge').value = direct && p ? p.t : T
+  const b = document.createElement('b'), d = p && new Date(Date.now() + (T - p.t) / p.allure * 1000)
+  b.textContent = p ? d.toLocaleTimeString(LANGUE, { hour: '2-digit', minute: '2-digit' }) : hm(Math.round(T / 60))
+  $('heure').replaceChildren(!p ? tr('Après') : T < p.t ? tr('Faite vers') : tr('Prévue vers'), b, !p || d.toDateString() === new Date().toDateString() ? '' : d.toLocaleDateString(LANGUE, { weekday: 'short', day: 'numeric' }))
+  $('horloge').setAttribute('aria-valuetext', b.textContent)
+}
+function afficher(couche, t = null) {
+  if (!modele) return
+  vu = t
+  $('curseur').value = couche
+  $('couche').textContent = $('curseur').value
+  $('complet').setAttribute('aria-pressed', !direct && vu === null && $('curseur').value === $('curseur').max)
+  $('hauteur').textContent = (modele.zs[$('curseur').value - 1] ?? 0).toFixed(2) + ' mm'
+  heure(); dessiner()
+}
+function suivre(oui) {
+  direct = oui; $('direct').setAttribute('aria-pressed', oui)
+  if (oui) afficher(dernier.layer_num || 1)
+}
+$('curseur').oninput = e => { suivre(false); afficher(e.target.value) }
+$('horloge').oninput = e => {
+  if (!modele) return
+  const t = +e.target.value, { n } = moment(modele, t), k = modele.fins.findIndex(f => n < f)
+  suivre(false); afficher(k < 0 ? modele.fins.length : k + 1, t)
+}
+$('direct').onclick = () => suivre(!direct)
+$('complet').onclick = () => {
+  if ($('complet').getAttribute('aria-pressed') === 'true') return suivre(true)
+  suivre(false); afficher($('curseur').max)
+}
+
+let cam = localStorage.camera !== 'non', filme = false, nImage = 0
+async function filmer() { // une image à la fois : on sait ainsi quand chacune arrive
+  $('cam').textContent = cam ? tr('Masquer') : tr('Afficher la caméra réelle')
+  $('cam').setAttribute('aria-label', cam ? tr('Masquer la caméra réelle') : tr('Afficher la caméra réelle'))
+  $('image').hidden = !cam || !$('image').src
+  if (!cam) $('camtxt').textContent = ''
+  if (filme) return
+  filme = true
+  while (cam) {
+    try {
+      if (!nImage) $('camtxt').textContent = tr('Connexion…')
+      const r = await fetch('/camera?' + nImage)
+      if (!r.ok) throw 0
+      nImage = r.headers.get('X-N')
+      const avant = $('image').src
+      $('image').src = URL.createObjectURL(await r.blob())
+      await $('image').decode()
+      if (avant) URL.revokeObjectURL(avant)
+      $('image').hidden = !cam; $('camtxt').textContent = ''
+    } catch {
+      nImage = 0; $('image').hidden = true; $('camtxt').textContent = tr('Caméra indisponible')
+      await new Promise(r => setTimeout(r, 5000))
+    }
+  }
+  filme = false; nImage = 0
+}
+function agrandir(oui) { // remplit la fenêtre, et tout l'écran si le navigateur l'autorise
+  $('camera').classList.toggle('grand', oui)
+  if (oui) document.documentElement.requestFullscreen?.().catch(() => {})
+  else if (document.fullscreenElement) document.exitFullscreen()
+}
+$('plein').onclick = $('image').onclick = () => agrandir(!$('camera').classList.contains('grand'))
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) agrandir(false) })
+addEventListener('keydown', e => { if (e.key === 'Escape') agrandir(false) })
+new MutationObserver(() => $('plein').hidden = $('image').hidden).observe($('image'), { attributeFilter: ['hidden'] }) // pas d'image, pas de bouton
+$('plein').hidden = true
+$('cam').onclick = () => { cam = !cam; localStorage.camera = cam ? 'oui' : 'non'; filmer() }
+
+function cadrer() {
+  if (!modele) return
+  let a = [1e9, 1e9], b = [-1e9, -1e9]
+  for (let i = 0; i < modele.data.length; i += 10) for (const k of [0, 1]) {
+    a[k] = Math.min(a[k], modele.data[i + k]); b[k] = Math.max(b[k], modele.data[i + k])
+  }
+  if (modele.data.length) {
+    const haut = modele.zs[modele.zs.length - 1]
+    glisse = [0, 0]
+    dist = Math.max(60, 1.7 * Math.hypot(b[0] - a[0], b[1] - a[1], haut))
+  }
+}
+
+async function charger(f) {
+  const rep = await fetch('/gcode/' + f.id)
+  if (!rep.ok) throw Error(tr('G-code disparu'))
+  modele = analyser(await rep.text())
+  modele.rvb = new Float32Array(48)
+  modele.filaments.slice(0, 16).forEach((c, i) => { for (const k of [0, 1, 2]) modele.rvb[i * 3 + k] = (parseInt(c.trim().slice(1 + 2 * k, 3 + 2 * k), 16) || 0) / 255 })
+  modele.utilises = [...new Set(modele.data.filter((_, i) => i % 10 === 9))].sort((a, b) => a - b) // filaments vraiment posés
+  for (const o of [traits]) if (o) { gl.deleteBuffer(o.buf); gl.deleteBuffer(o.bufQuand); gl.deleteVertexArray(o.vao) }
+  traits = objet(modele.data, modele.quand);
+  modele.centres = modele.fins.map((fin, k) => { // milieu de chaque couche
+    const a = [1e9, 1e9], b = [-1e9, -1e9], d = modele.data
+    for (let i = (modele.fins[k - 1] || 0) * 10; i < fin * 10; i += 10) for (const j of [0, 1]) {
+      a[j] = Math.min(a[j], d[i + j], d[i + j + 2]); b[j] = Math.max(b[j], d[i + j], d[i + j + 2])
+    }
+    return b[0] < a[0] ? null : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+  })
+  await chargerPlateau(modele); choisirVue(mode)
+  saut = true
+  if (!machineVisible()) cadrer()
+  $('curseur').max = modele.fins.length; $('horloge').max = Math.ceil(modele.temps[modele.temps.length - 1] / 10) * 10
+  $('legende').replaceChildren(...[...modele.types].map(([nom, c]) => {
+    const d = document.createElement('div'), i = document.createElement('i')
+    i.style.background = `rgb(${c})`; d.append(i, tr(nom)); return d
+  }))
+  charge = f.id + f.date
+  afficher(direct ? dernier.layer_num || 1 : 1)
+}
+
+const ETATS = { RUNNING: tr('Impression en cours'), PAUSE: tr('En pause'), FINISH: tr('Terminée'), FAILED: tr('Arrêtée'), PREPARE: tr('Préparation'), IDLE: tr('Au repos'), SLICING: tr('Préparation') }
+$('voirhisto').onclick = async () => {
+  const l = await (await fetch('/historique')).json(), cree = (n, t) => { const x = document.createElement(n); x.textContent = t ?? ''; return x }
+  const duree = f => f.fin && f.debut ? Math.round((f.fin - f.debut) / 60) : null
+  const finies = l.filter(f => f.resultat === 'FINISH').length, g = l.reduce((a, f) => a + (f.grammes || 0), 0)
+  $('total').textContent = l.length ? tr('Impressions : {n} · terminées : {f} · filament : environ {g} g', { n: l.length, f: finies, g: Math.round(g) }) :
+    tr("Rien pour l'instant : l'impression en cours s'ajoutera ici quand elle sera finie.")
+  if (!l.length) $('lignes').replaceChildren()
+  else {
+    const t = cree('table'), h = cree('tr'); for (const c of [tr('Impression'), tr('Date'), tr('Durée'), tr('Filament'), tr('Résultat')]) { const x = cree('th', c); x.scope = 'col'; h.append(x) }
+    t.append(h)
+    for (const f of l) {
+      const r = cree('tr'), d = duree(f), quand = f.fin || f.debut
+      r.append(cree('td', f.nom || tr('Sans nom')), cree('td', quand ? new Date(quand * 1000).toLocaleString(LANGUE, { dateStyle: 'short', timeStyle: 'short' }) : '–'),
+        cree('td', d == null ? '–' : (f.exact ? '' : '≈ ') + hm(d)), cree('td', f.grammes ? `${Math.round(f.grammes)} g` : '–'),
+        cree('td', { FINISH: tr('Terminée'), FAILED: tr('Arrêtée') }[f.resultat] || tr('Fin non vue')))
+      t.append(r)
+    }
+    $('lignes').replaceChildren(t)
+  }
+  $('histo').showModal()
+}
+let eclairage
+let attente = null // commande envoyée, en attente de son effet : { fait, limite }
+async function commander(nom, fait) {
+  attente = { fait, limite: Date.now() + 15000 }; $('retour').textContent = tr('Envoi…'); boutons()
+  const r = await fetch('/commande/' + nom, { method: 'POST' }).catch(() => null)
+  if (!r?.ok) { attente = null; $('retour').textContent = tr("Commande non envoyée : l'imprimante n'est pas prête."); boutons() }
+}
+function boutons() {
+  const e = dernier, ok = e.connexion === 'ok' && !attente
+  $('pause').textContent = e.gcode_state === 'PAUSE' ? tr('Reprendre') : tr('Pause')
+  $('pause').disabled = !ok || !['RUNNING', 'PAUSE'].includes(e.gcode_state)
+  $('stop').disabled = !ok || !['RUNNING', 'PAUSE', 'PREPARE'].includes(e.gcode_state)
+  for (const b of document.querySelectorAll('.lumiere')) { b.disabled = !ok || !e.lumiere; b.setAttribute('aria-pressed', e.lumiere === 'on') }
+  if (eclairage !== (eclairage = e.lumiere)) dessiner()
+}
+function demander(question, precision, oui, danger, suite) {
+  const d = $('confirmer')
+  $('question').textContent = question; $('precision').textContent = precision
+  $('oui').textContent = oui; $('oui').classList.toggle('danger', danger)
+  d.returnValue = ''; d.onclose = () => { if (d.returnValue === 'oui') suite() }
+  d.showModal()
+}
+$('pause').onclick = () => dernier.gcode_state === 'PAUSE' ? commander('resume', e => e.gcode_state !== 'PAUSE') :
+  demander(tr("Mettre l'impression en pause ?"), tr('Tu pourras la reprendre ensuite. Une longue pause peut laisser une marque sur la pièce.'), tr('Mettre en pause'), false,
+    () => commander('pause', e => e.gcode_state !== 'RUNNING'))
+$('stop').onclick = () => demander(tr("Arrêter l'impression ?"), tr("C'est définitif : l'impression ne pourra pas être reprise."), tr("Arrêter l'impression"), true,
+  () => commander('stop', e => !['RUNNING', 'PAUSE', 'PREPARE'].includes(e.gcode_state)))
+for (const b of document.querySelectorAll('.lumiere')) b.onclick = () => { const v = dernier.lumiere === 'on' ? 'off' : 'on'; commander('lumiere-' + v, e => e.lumiere === v) }
+async function maj() {
+  if (enCours) return
+  enCours = true
+  try {
+    const e = dernier = await (await fetch('/etat')).json()
+    recu = performance.now()
+    $('nom').textContent = e.subtask_name || tr('Aucune impression')
+    const ok = e.connexion === 'ok' && e.gcode_state, r = e.mc_remaining_time || 0, enMarche = e.gcode_state === 'RUNNING'
+    $('etat').textContent = !ok ? tr('Connexion…') : ETATS[e.gcode_state] || e.gcode_state
+    $('etat').style.setProperty('--etat', !ok ? '#e0a030' : { RUNNING: '#22c55e', PAUSE: '#e0a030', FAILED: '#ef4444', FINISH: '#4aa3ff' }[e.gcode_state] || '#9aa0a8')
+    $('detail').textContent = e.connexion !== 'ok' && e.connexion ? e.connexion :
+      ok && e.total_layer_num && !e.choisi && !manuel ? tr('Pas de G-code correspondant : ouvre et tranche le projet dans Bambu Studio, ou choisis-le en bas de cette colonne.') : ''
+    $('eveil').hidden = !e.eveil
+    if (attente?.fait(e)) { attente = null; $('retour').textContent = '' }
+    else if (attente && Date.now() > attente.limite) { attente = null; $('retour').textContent = tr("L'imprimante n'a pas réagi. Vérifie sur son écran.") }
+    boutons()
+    const petit = (id, v, u) => { const s = document.createElement('small'); s.textContent = u; $(id).replaceChildren(v, s) }
+    const T = (id, v, c) => v == null ? $(id).textContent = '–' : petit(id, Math.round(v), c ? ` / ${Math.round(c)} °C` : ' °C')
+    petit('pct', e.mc_percent ?? '–', '%'); $('barre').style.width = (e.mc_percent || 0) + '%'
+    petit('c-couche', e.layer_num ?? '–', ` / ${e.total_layer_num ?? '–'}`)
+    const reste = r ? hm(r) : '–'
+    $('c-reste').textContent = reste
+    $('c-fin').textContent = r && enMarche ? new Date(Date.now() + r * 60000).toLocaleTimeString(LANGUE, { hour: '2-digit', minute: '2-digit' }) : '–'
+    T('c-buse', e.nozzle_temper, e.nozzle_target_temper); T('c-lit', e.bed_temper, e.bed_target_temper)
+    peindreEcran(ok ? e.mc_percent ?? 0 : null, ETATS[e.gcode_state] || '', tr('Couche {n} / {total}', { n: e.layer_num ?? '–', total: e.total_layer_num ?? '–' }), reste)
+    const options = [new Option(tr('Choix automatique'), ''), ...e.fichiers.map(f => new Option(
+      `${f.plateau ? tr('Plateau {n}', { n: f.plateau }) : tr('Tranchage')} · ${tr('{n} couches', { n: f.couches })} · ${new Date(f.date * 1000).toLocaleString(LANGUE, { dateStyle: 'short', timeStyle: 'short' })}`, f.id))]
+    if (document.activeElement !== $('fichier')) { $('fichier').replaceChildren(...options); $('fichier').value = manuel || '' }
+    const f = e.fichiers.find(f => f.id === (manuel || e.choisi))
+    if (f && charge !== f.id + f.date) await charger(f)
+    else if (direct && e.layer_num && +$('curseur').value !== e.layer_num) afficher(e.layer_num)
+    heure()
+  } catch (err) { $('detail').textContent = err instanceof TypeError ? tr('Le suivi est arrêté : relance-le.') : tr('Erreur : {e}', { e: err.message }) }
+  enCours = false
+}
+maj(); setInterval(maj, 1000); filmer(); dessiner()
+</script>
+</html>
