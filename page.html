@@ -38,7 +38,11 @@
   #heure b { display: block; font-size: 16px; color: #fff; font-variant-numeric: tabular-nums; }
   #curseurs { flex: 1; min-height: 0; display: flex; gap: 10px; }
   #curseurs label { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 46px; font-size: 12px; color: #b9bec6; }
-  #curseurs input { flex: 1; min-height: 0; writing-mode: vertical-lr; direction: rtl; accent-color: #00ae42; }
+  .rail { flex: 1; min-height: 0; position: relative; display: flex; }
+  .rail.situe::after { /* où en est vraiment l'impression ; 8px = demi-poignée */
+    content: ''; position: absolute; left: 50%; bottom: calc(8px + var(--ici) * (100% - 16px)); width: 8px; height: 8px;
+    transform: translate(-50%, 50%); border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #e8590c; pointer-events: none; }
+  #curseurs input { writing-mode: vertical-lr; direction: rtl; accent-color: #00ae42; }
   #curseurs #horloge { accent-color: #4aa3ff; }
   button { font: inherit; max-width: 100%; border: 0; border-radius: 6px; padding: 6px 8px; background: #555b65; color: #fff; cursor: pointer; }
   button[aria-pressed=true] { background: #007a2f; }
@@ -124,8 +128,8 @@
 <div id="jauge" class="carte">
   <div id="couche">–</div><div id="hauteur"></div><div id="heure"></div>
   <div id="curseurs">
-    <label>Couche<input id="curseur" type="range" min="1" max="1" value="1" aria-label="Couche affichée"></label>
-    <label>Heure<input id="horloge" type="range" min="0" max="10" step="10" value="0" aria-label="Heure affichée"></label>
+    <label>Couche<span class="rail"><input id="curseur" type="range" min="1" max="1" value="1" aria-label="Couche affichée"></span></label>
+    <label>Heure<span class="rail"><input id="horloge" type="range" min="0" max="10" step="10" value="0" aria-label="Heure affichée"></span></label>
   </div>
   <button id="complet" aria-pressed="false">Pièce complète</button>
   <button id="direct" aria-pressed="true">Direct</button>
@@ -827,7 +831,13 @@ const hm = m => m >= 60 ? tr('{h} h {m} min', { h: Math.floor(m / 60), m: m % 60
 function heure() { // heure du moment affiché : instant choisi, sinon fin de la couche choisie
   if (!modele) return
   const e = dernier, k = +$('curseur').value, T = vu ?? modele.quand[modele.fins[k - 1] * 2 - 1] ?? 0
-  const p = e.gcode_state === 'RUNNING' && e.layer_num && (!manuel || manuel === e.choisi) && position(modele, e, ecoule(), avance)
+  const reel = ['RUNNING', 'PAUSE'].includes(e.gcode_state) && e.layer_num && (!manuel || manuel === e.choisi) && position(modele, e, ecoule(), avance)
+  const p = e.gcode_state === 'RUNNING' && reel
+  for (const [id, v] of [['curseur', e.layer_num], ['horloge', reel?.t]]) {
+    const c = $(id), rail = c.parentNode
+    rail.classList.toggle('situe', !!reel)
+    if (reel) rail.style.setProperty('--ici', Math.min(1, Math.max(0, (v - c.min) / (c.max - c.min || 1))))
+  }
   $('horloge').value = direct && p ? p.t : T
   const b = document.createElement('b'), d = p && new Date(Date.now() + (T - p.t) / p.allure * 1000)
   b.textContent = p ? d.toLocaleTimeString(LANGUE, { hour: '2-digit', minute: '2-digit' }) : hm(Math.round(T / 60))

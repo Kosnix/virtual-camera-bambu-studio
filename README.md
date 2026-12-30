@@ -15,7 +15,7 @@ No account, no cloud, nothing to install besides Python: your computer talks dir
 ## What it does
 
 - **Virtual camera.** Turn around the part while it prints, in the filament colours you chose. The last few seconds of plastic glow in the opposite colour, then fade.
-- **Two sliders.** One goes layer by layer, the other through time. Both tell you when the print will reach that point.
+- **Two sliders.** One goes layer by layer, the other through time. Both tell you when the print will reach that point. An orange dot on each one marks where the print really is.
 - **Your printer, drawn in 3D.** The A1, P, X and H series each have their own shape and movements: on the A1 the plate slides, on the enclosed models it goes down.
 - **Light switch.** Turn the printer's light on and off; the virtual one follows.
 - **Real camera** next to the virtual one, with a full-screen view (A1 and P1 series).
