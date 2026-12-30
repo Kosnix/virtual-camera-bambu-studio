@@ -49,11 +49,43 @@ cmd /c "curl -fsSLo %TEMP%\vc.bat https://raw.githubusercontent.com/Kosnix/virtu
 
 Elle installe le programme, crée un raccourci (sur le bureau, ou dans le menu des applications sous Linux) et le lance. Pour mettre à jour, relance la même ligne : ton historique et tes réglages sont conservés.
 
-Au premier lancement, tape le **code d'accès** de l'imprimante. Il se trouve dans les réglages réseau, sur son écran. L'imprimante est ensuite trouvée automatiquement et la page s'ouvre sur `http://localhost:8799`.
+### Premier lancement, pas à pas
 
-Garde ton **projet tranché ouvert dans Bambu Studio** sur le même ordinateur : c'est de là que vient le modèle 3D.
+1. **Allume l'imprimante** et connecte-la au même réseau que ton ordinateur.
+2. **Trouve le code d'accès** sur l'écran de l'imprimante. Il fait 8 caractères. Les menus changent un peu selon la version du logiciel interne :
 
-**Sans installer :** télécharge le projet et lance `python3 suivi.py` (`py suivi.py` sous Windows). Ajoute `--demo` pour rejouer ton dernier tranchage sans imprimante.
+   | Imprimante | Où regarder |
+   |---|---|
+   | A1, A1 mini | Paramètres (troisième page) → mode LAN uniquement (*LAN Only Mode*) |
+   | P1P, P1S | Paramètres → WLAN, tout en bas |
+   | Série X1 | Paramètres → Général ou Réseau, sous *LAN Only* |
+   | Série H2 et autres | Paramètres → mode LAN uniquement (*LAN Only Mode*) |
+
+   Ouvre simplement cette page pour lire le code : pas besoin d'activer le mode LAN. Si le code n'apparaît pas ou n'affiche que des zéros, active ce mode puis désactive-le.
+3. **Lance le programme.** Il cherche l'imprimante et affiche `Imprimante trouvée`. Si tu en as plusieurs, tape le numéro de la bonne.
+4. **Tape le code d'accès** quand tu vois `Code d'accès (écran de l'imprimante, réglages réseau ; masqué) :`, puis appuie sur Entrée. **Rien ne s'affiche pendant que tu tapes, c'est normal.** Respecte les majuscules et les minuscules.
+5. **La page s'ouvre** sur `http://localhost:8799`. Le point sous le nom de l'impression devient vert pendant qu'elle imprime.
+6. **Ouvre ton projet tranché dans Bambu Studio** sur le même ordinateur : c'est de là que vient le modèle 3D.
+
+Le code est retenu, tu ne le tapes qu'une fois. C'est comme un mot de passe pour ton imprimante : ne le partage pas.
+
+### Changer le code ou l'imprimante
+
+Si la page dit que le code d'accès est refusé, ou si celui de l'imprimante a changé, ferme la fenêtre du programme, puis lance :
+
+- **macOS :** `/usr/bin/python3 "$HOME/Library/Application Support/SuiviBambu/suivi.py" --config`
+- **Linux :** `python3 ~/.local/share/SuiviBambu/suivi.py --config`
+- **Windows (invite de commandes) :** `"%APPDATA%\SuiviBambu\start.bat" --config`
+
+### Si le bouton de la lumière ne fait rien
+
+Le code d'accès suffit pour suivre l'impression. Il suffit aussi pour la lumière sur beaucoup d'imprimantes, mais les logiciels internes récents peuvent refuser les commandes d'autres programmes. Le **mode développeur** (*Developer Mode*) de Bambu Lab les autorise de nouveau : active le mode LAN uniquement dans le même menu, puis le mode développeur plus bas.
+
+**Réfléchis bien avant :** l'imprimante quitte alors le cloud Bambu Lab, donc l'application Bambu Handy et l'impression à distance ne marchent plus, et tout appareil de ton réseau qui a le code peut la commander. Tout le reste fonctionne sans ce mode. Voir [l'explication de Bambu Lab](https://wiki.bambulab.com/en/knowledge-sharing/enable-developer-mode) (en anglais).
+
+### Sans installer
+
+Télécharge le projet et lance `python3 suivi.py` (`py suivi.py` sous Windows). Ajoute `--demo` pour rejouer ton dernier tranchage sans imprimante.
 
 ## Quelles imprimantes ?
 

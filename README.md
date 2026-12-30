@@ -51,11 +51,43 @@ cmd /c "curl -fsSLo %TEMP%\vc.bat https://raw.githubusercontent.com/Kosnix/virtu
 
 It installs the program, adds a shortcut (on the desktop, or in the applications menu on Linux) and starts it. Run the same line again to update: your history and settings are kept.
 
-On first start, type your printer's **access code**. It is in the network settings on the printer's screen. The printer is then found automatically and the page opens at `http://localhost:8799`.
+### First start, step by step
 
-Keep your **sliced project open in Bambu Studio** on the same computer: that is where the 3D model comes from.
+1. **Turn the printer on** and connect it to the same network as your computer.
+2. **Find the access code** on the printer's screen. It is made of 8 characters. The menus change a little with the firmware:
 
-**Without installing:** download the project and run `python3 suivi.py` (`py suivi.py` on Windows). Add `--demo` to replay your latest slice without a printer.
+   | Printer | Where to look |
+   |---|---|
+   | A1, A1 mini | Settings (third page) → LAN Only Mode |
+   | P1P, P1S | Settings → WLAN, at the bottom |
+   | X1 series | Settings → General or Network, under LAN Only |
+   | H2 series and others | Settings → LAN Only Mode |
+
+   Just open that page to read the code: you do not need to turn LAN Only mode on. If the code is missing or only shows zeros, turn the mode on, then off again.
+3. **Start the program.** It looks for the printer and shows `Printer found`. If you have several, type the number of the right one.
+4. **Type the access code** when you see `Access code (printer screen, network settings; hidden):`, then press Enter. **Nothing appears while you type, that is normal.** Upper and lower case matter.
+5. **The page opens** at `http://localhost:8799`. The dot under the print's name turns green while it is printing.
+6. **Open your sliced project in Bambu Studio** on the same computer: that is where the 3D model comes from.
+
+The code is remembered, so you only type it once. It works like a password for your printer: do not share it.
+
+### Changing the code or the printer
+
+If the page says the access code was refused, or if the printer's code has changed, close the program's window, then run:
+
+- **macOS:** `/usr/bin/python3 "$HOME/Library/Application Support/SuiviBambu/suivi.py" --config`
+- **Linux:** `python3 ~/.local/share/SuiviBambu/suivi.py --config`
+- **Windows (command prompt):** `"%APPDATA%\SuiviBambu\start.bat" --config`
+
+### If the light button does nothing
+
+The access code is enough to follow the print. It is also all the light needs on many printers, but recent firmware may refuse commands from other programs. Bambu Lab's **Developer Mode** allows them again: turn on LAN Only Mode in the same menu, then Developer Mode further down.
+
+**Think twice before doing so:** the printer then leaves the Bambu Lab cloud, so the Bambu Handy app and remote printing stop working, and any device on your network that has the code can control the printer. Everything else here works without it. See [Bambu Lab's explanation](https://wiki.bambulab.com/en/knowledge-sharing/enable-developer-mode).
+
+### Without installing
+
+Download the project and run `python3 suivi.py` (`py suivi.py` on Windows). Add `--demo` to replay your latest slice without a printer.
 
 ## Which printers?
 
