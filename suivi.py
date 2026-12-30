@@ -6,7 +6,7 @@
   python3 suivi.py --ip 192.168.1.50  si la recherche automatique ne la trouve pas
   python3 suivi.py --demo   simule une impression avec le dernier G-code tranché
 
-Le script n'envoie de commande (pause, reprise, arrêt, lumière) que sur un clic dans la page.
+La seule commande envoyée à l'imprimante est celle de sa lumière, sur un clic dans la page.
 """
 import concurrent.futures, ctypes, getpass, glob, json, locale, os, queue, re, signal, socket, ssl, struct, subprocess, sys, tempfile, threading, time, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -53,10 +53,7 @@ imprimante = {}  # ip, serie, code ; vide en démo
 a_envoyer = queue.Queue()  # vidée par « ecouter », seul à écrire sur la connexion
 
 def commande(nom):
-    """Message à envoyer pour cette commande, ou None si elle n'a pas de sens dans l'état actuel."""
-    permis = {"pause": ("RUNNING",), "resume": ("PAUSE",), "stop": ("RUNNING", "PAUSE", "PREPARE")}
-    if nom in permis and etat.get("gcode_state") in permis[nom]:
-        return {"print": {"sequence_id": "0", "command": nom, "param": ""}}
+    """Message à envoyer pour cette commande, ou None si elle est inconnue. Seule la lumière se commande."""
     if nom in ("lumiere-on", "lumiere-off"):
         return {"system": {"sequence_id": "0", "command": "ledctrl", "led_node": "chamber_light", "led_mode": nom[8:],
                            "led_on_time": 500, "led_off_time": 500, "loop_times": 0, "interval_time": 0}}

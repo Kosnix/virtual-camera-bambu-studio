@@ -68,12 +68,10 @@ with tempfile.TemporaryDirectory() as d:
     assert 1790 < b["fin"] - b["debut"] < 1815  # 1 h 10 estimée moins 40 min restantes
     s.imprimante.clear(); s.etat.clear()
 
-# commandes : seulement quand elles ont un sens
+# commandes : la lumière, et rien d'autre
 s.etat.update(gcode_state="RUNNING", lights_report=[{"node": "chamber_light", "mode": "off"}])
-assert s.commande("pause")["print"]["command"] == "pause" and s.commande("stop") and not s.commande("resume")
-assert s.commande("lumiere-on")["system"]["led_mode"] == "on" and s.lumiere() == "off" and not s.commande("autre")
-s.etat["gcode_state"] = "FINISH"
-assert not any(map(s.commande, ("pause", "resume", "stop")))
+assert s.commande("lumiere-on")["system"]["led_mode"] == "on" and s.lumiere() == "off" 
+assert not any(map(s.commande, ("pause", "resume", "stop", "autre", "")))
 s.etat.clear()
 
 with tempfile.TemporaryDirectory() as d:
@@ -117,7 +115,7 @@ with tempfile.TemporaryDirectory() as d:
             h.request("POST", "/commande/" + nom, headers={"Origin": origine} if origine else {})
             return h.getresponse().status
         ici = f"http://localhost:{s.PORT}"
-        vus.extend([poster("pause", "http://ailleurs.example"), poster("pause", None), poster("resume", ici), poster("pause", ici)])
+        vus.extend([poster("lumiere-on", "http://ailleurs.example"), poster("lumiere-on", None), poster("stop", ici), poster("lumiere-on", ici)])
         vus.append(json.loads(s.lire_paquet(c)[1].partition(b"/request")[2]))
     vus = []
     s.imprimante["ip"] = "x"
@@ -128,7 +126,7 @@ with tempfile.TemporaryDirectory() as d:
     except ConnectionError:
         pass
     assert s.etat["layer_num"] == 5 and s.etat["total_layer_num"] == 10, s.etat
-    assert vus == [403, 403, 409, 200, {"print": {"sequence_id": "0", "command": "pause", "param": ""}}], vus
+    assert vus[:4] == [403, 403, 409, 200] and vus[4] == s.commande("lumiere-on"), vus
 
     def cam(c):
         assert s.lire(c, 80)[16:] == struct.pack("32s32s", b"bblp", b"secret")

@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.svg" width="140" alt="Une petite imprimante 3D avec une caméra en guise de tête"></p>
+
 # Virtual Camera Bambu Studio
 
 [English](README.md) · **Français**
@@ -12,7 +14,8 @@ Pas de compte, pas de cloud, rien à installer à part Python : ton ordinateur p
 
 - **Caméra virtuelle.** Tourne autour de la pièce pendant qu'elle s'imprime, dans les couleurs de tes filaments. Les dernières secondes de plastique ressortent dans la couleur opposée, puis s'effacent en douceur.
 - **Deux curseurs.** L'un avance couche par couche, l'autre dans le temps. Les deux t'indiquent à quelle heure l'impression en sera là.
-- **Commandes de l'imprimante.** Pause, reprise, arrêt et lumière. La pause et l'arrêt demandent une confirmation.
+- **Ton imprimante dessinée en 3D.** Les séries A1, P, X et H ont chacune leur forme et leurs mouvements : sur l'A1 le plateau coulisse, sur les modèles fermés il descend.
+- **Lumière.** Allume et éteins celle de l'imprimante, la virtuelle suit.
 - **Vraie caméra** à côté de la virtuelle, avec un plein écran (séries A1 et P1).
 - **Supports** à masquer ou à mettre en surbrillance.
 - **Types de lignes** dans des couleurs proches de celles de Bambu Studio.
@@ -22,9 +25,9 @@ Pas de compte, pas de cloud, rien à installer à part Python : ton ordinateur p
 - **Historique** avec la durée, le filament et le résultat.
 - **Garde l'ordinateur éveillé** pendant une impression, et seulement là.
 
-| Types de lignes | Supports en surbrillance |
-|---|---|
-| ![Vue par types de lignes](docs/line-types.jpg) | ![Supports en rose](docs/supports.jpg) |
+| Un modèle fermé | Types de lignes | Supports en surbrillance |
+|---|---|---|
+| ![Une X1 Carbon avec sa pièce à l'intérieur](docs/enclosed.jpg) | ![Vue par types de lignes](docs/line-types.jpg) | ![Supports en rose](docs/supports.jpg) |
 
 L'interface suit la langue du système : français, anglais, espagnol, italien, russe ou chinois.
 
@@ -57,15 +60,18 @@ Garde ton **projet tranché ouvert dans Bambu Studio** sur le même ordinateur :
 | Imprimante | Vue 3D et informations | Vraie caméra | Imprimante dessinée |
 |---|---|---|---|
 | A1 | ✅ testé sur une vraie | ✅ | ✅ |
-| A1 mini | devrait marcher, plateau vérifié en simulation | devrait marcher | – |
-| P1P, P1S | devrait marcher | devrait marcher | – |
-| X1, P2S, H2 et autres | devrait marcher, plateau de la H2D vérifié en simulation | pas sur les modèles qui utilisent un autre système vidéo | – |
+| A1 mini, A2L | devrait marcher | devrait marcher sur l'A1 mini | ✅ |
+| P1P, P1S | devrait marcher | devrait marcher | ✅ |
+| P2S, X1, X2D et série H2 | devrait marcher | pas sur les modèles qui utilisent un autre système vidéo | ✅ |
+| P3C, H3C | devrait marcher | inconnu | simplifiée |
 
-Les logiciels internes récents peuvent refuser les commandes de pause, d'arrêt et de lumière venant d'autres programmes. La page te prévient si l'imprimante ne réagit pas.
+Les imprimantes sont dessinées d'après leurs dimensions principales et des photos : les proportions sont approximatives.
+
+Les logiciels internes récents peuvent refuser les commandes de lumière venant d'autres programmes. La page te prévient si l'imprimante ne réagit pas.
 
 Seule l'A1 a été essayée en vrai. Si tu as un autre modèle, [dis-nous ce que ça donne](https://github.com/Kosnix/virtual-camera-bambu-studio/issues).
 
-Le programme est développé sur macOS. Sur Windows et Linux, des tests automatiques vérifient la connexion, la caméra et les commandes avec une imprimante simulée.
+Le programme est développé sur macOS. Sur Windows et Linux, des tests automatiques vérifient la connexion, la caméra et la lumière avec une imprimante simulée.
 
 ## En cas de problème
 

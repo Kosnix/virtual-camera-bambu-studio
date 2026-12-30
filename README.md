@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.svg" width="140" alt="A little 3D printer with a camera for a head"></p>
+
 # Virtual Camera Bambu Studio
 
 [![tests](https://github.com/Kosnix/virtual-camera-bambu-studio/actions/workflows/test.yml/badge.svg)](https://github.com/Kosnix/virtual-camera-bambu-studio/actions/workflows/test.yml)
@@ -14,7 +16,8 @@ No account, no cloud, nothing to install besides Python: your computer talks dir
 
 - **Virtual camera.** Turn around the part while it prints, in the filament colours you chose. The last few seconds of plastic glow in the opposite colour, then fade.
 - **Two sliders.** One goes layer by layer, the other through time. Both tell you when the print will reach that point.
-- **Printer controls.** Pause, resume, stop and light. Pausing and stopping ask for confirmation.
+- **Your printer, drawn in 3D.** The A1, P, X and H series each have their own shape and movements: on the A1 the plate slides, on the enclosed models it goes down.
+- **Light switch.** Turn the printer's light on and off; the virtual one follows.
 - **Real camera** next to the virtual one, with a full-screen view (A1 and P1 series).
 - **Supports** can be hidden or highlighted.
 - **Line types** in colours close to those of Bambu Studio.
@@ -24,9 +27,9 @@ No account, no cloud, nothing to install besides Python: your computer talks dir
 - **Print history** with duration, filament and result.
 - **Keeps the computer awake** during a print, and only then.
 
-| Line types | Highlighted supports |
-|---|---|
-| ![Line types view](docs/line-types.jpg) | ![Supports highlighted in pink](docs/supports.jpg) |
+| An enclosed model | Line types | Highlighted supports |
+|---|---|---|
+| ![An X1 Carbon with its part inside](docs/enclosed.jpg) | ![Line types view](docs/line-types.jpg) | ![Supports highlighted in pink](docs/supports.jpg) |
 
 The interface follows your system language: English, French, Spanish, Italian, Russian or Chinese.
 
@@ -59,15 +62,18 @@ Keep your **sliced project open in Bambu Studio** on the same computer: that is 
 | Printer | 3D view and information | Real camera | Drawn printer |
 |---|---|---|---|
 | A1 | ✅ tested on a real one | ✅ | ✅ |
-| A1 mini | should work, plate checked in simulation | should work | – |
-| P1P, P1S | should work | should work | – |
-| X1, P2S, H2 and others | should work, H2D plate checked in simulation | not on models that use another video system | – |
+| A1 mini, A2L | should work | should work on the A1 mini | ✅ |
+| P1P, P1S | should work | should work | ✅ |
+| P2S, X1, X2D and H2 series | should work | not on models that use another video system | ✅ |
+| P3C, H3C | should work | unknown | simplified |
 
-Recent firmware may refuse pause, stop and light commands coming from other programs. The page tells you if the printer does not react.
+The printers are drawn from their main dimensions and pictures, so proportions are approximate.
+
+Recent firmware may refuse light commands coming from other programs. The page tells you if the printer does not react.
 
 Only the A1 has been tried for real. If you own another model, please [open an issue](https://github.com/Kosnix/virtual-camera-bambu-studio/issues) and say how it went.
 
-The program is developed on macOS. On Windows and Linux, automated tests cover the connection, the camera and the controls against a simulated printer.
+The program is developed on macOS. On Windows and Linux, automated tests cover the connection, the camera and the light against a simulated printer.
 
 ## If something goes wrong
 

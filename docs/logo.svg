@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="A little 3D printer with a camera for a head">
+  <rect width="256" height="256" rx="58" fill="#1fa39a"/>
+  <ellipse cx="128" cy="222" rx="84" ry="7" fill="#000" opacity=".16"/>
+  <g fill="#f4f1ea">
+    <rect x="48" y="38" width="18" height="172" rx="9"/><rect x="190" y="38" width="18" height="172" rx="9"/>
+    <rect x="48" y="34" width="160" height="20" rx="10"/><rect x="36" y="188" width="184" height="32" rx="16"/>
+  </g>
+  <rect x="60" y="80" width="136" height="10" rx="5" fill="#cfd6d6"/>
+  <path d="M84 188a44 36 0 0 1 88 0z" fill="#f2622e"/>
+  <path d="M88 172h80M97 161h62" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".45"/>
+  <path d="M118 128h20l-7 16h-6z" fill="#d9a441"/>
+  <rect x="86" y="58" width="84" height="72" rx="20" fill="#2b2d30"/>
+  <rect x="106" y="48" width="30" height="16" rx="7" fill="#2b2d30"/>
+  <circle cx="128" cy="94" r="27" fill="#f4f1ea"/><circle cx="128" cy="94" r="20" fill="#17403d"/>
+  <circle cx="128" cy="94" r="10" fill="#0b1f1e"/><circle cx="135" cy="87" r="6" fill="#fff"/><circle cx="121" cy="101" r="3" fill="#fff" opacity=".7"/>
+  <circle cx="158" cy="70" r="5" fill="#f2622e"/>
+  <g stroke="#2b2d30" stroke-width="4" stroke-linecap="round" fill="none"><path d="M118 204q10 8 20 0"/></g>
+  <circle cx="106" cy="203" r="4" fill="#2b2d30"/><circle cx="150" cy="203" r="4" fill="#2b2d30"/>
+</svg>

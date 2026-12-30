@@ -2,6 +2,7 @@
 <html lang="fr">
 <meta charset="utf-8">
 <title>Suivi d'impression</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 role=%22img%22 aria-label=%22A little 3D printer with a camera for a head%22%3E%3Crect width=%22256%22 height=%22256%22 rx=%2258%22 fill=%22%231fa39a%22/%3E%3Cellipse cx=%22128%22 cy=%22222%22 rx=%2284%22 ry=%227%22 fill=%22%23000%22 opacity=%22.16%22/%3E%3Cg fill=%22%23f4f1ea%22%3E%3Crect x=%2248%22 y=%2238%22 width=%2218%22 height=%22172%22 rx=%229%22/%3E%3Crect x=%22190%22 y=%2238%22 width=%2218%22 height=%22172%22 rx=%229%22/%3E%3Crect x=%2248%22 y=%2234%22 width=%22160%22 height=%2220%22 rx=%2210%22/%3E%3Crect x=%2236%22 y=%22188%22 width=%22184%22 height=%2232%22 rx=%2216%22/%3E%3C/g%3E%3Crect x=%2260%22 y=%2280%22 width=%22136%22 height=%2210%22 rx=%225%22 fill=%22%23cfd6d6%22/%3E%3Cpath d=%22M84 188a44 36 0 0 1 88 0z%22 fill=%22%23f2622e%22/%3E%3Cpath d=%22M88 172h80M97 161h62%22 stroke=%22%23fff%22 stroke-width=%224%22 stroke-linecap=%22round%22 opacity=%22.45%22/%3E%3Cpath d=%22M118 128h20l-7 16h-6z%22 fill=%22%23d9a441%22/%3E%3Crect x=%2286%22 y=%2258%22 width=%2284%22 height=%2272%22 rx=%2220%22 fill=%22%232b2d30%22/%3E%3Crect x=%22106%22 y=%2248%22 width=%2230%22 height=%2216%22 rx=%227%22 fill=%22%232b2d30%22/%3E%3Ccircle cx=%22128%22 cy=%2294%22 r=%2227%22 fill=%22%23f4f1ea%22/%3E%3Ccircle cx=%22128%22 cy=%2294%22 r=%2220%22 fill=%22%2317403d%22/%3E%3Ccircle cx=%22128%22 cy=%2294%22 r=%2210%22 fill=%22%230b1f1e%22/%3E%3Ccircle cx=%22135%22 cy=%2287%22 r=%226%22 fill=%22%23fff%22/%3E%3Ccircle cx=%22121%22 cy=%22101%22 r=%223%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%22158%22 cy=%2270%22 r=%225%22 fill=%22%23f2622e%22/%3E%3Cg stroke=%22%232b2d30%22 stroke-width=%224%22 stroke-linecap=%22round%22 fill=%22none%22%3E%3Cpath d=%22M118 204q10 8 20 0%22/%3E%3C/g%3E%3Ccircle cx=%22106%22 cy=%22203%22 r=%224%22 fill=%22%232b2d30%22/%3E%3Ccircle cx=%22150%22 cy=%22203%22 r=%224%22 fill=%22%232b2d30%22/%3E%3C/svg%3E">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: radial-gradient(circle at 55% 40%, #8b95a1, #4a515b 70%, #343940); color: #e8eaed; font: 14px system-ui, sans-serif; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
@@ -59,12 +60,6 @@
   button:disabled { opacity: .45; cursor: default; }
   #retour { font-size: 12px; margin-top: 6px; color: #ffd28a; }
   #retour:empty { display: none; }
-  #confirmer { width: min(380px, 90vw); box-sizing: border-box; border: 0; border-radius: 12px; padding: 20px; background: #30343b; color: inherit; }
-  #confirmer::backdrop { background: #0008; }
-  #confirmer h1 { margin: 0; font-size: 18px; }
-  #confirmer p { color: #c3c8cf; }
-  #confirmer form { display: flex; justify-content: flex-end; gap: 8px; }
-  #oui.danger { background: #b3261e; }
   #histo { width: min(720px, 92vw); max-height: 80vh; box-sizing: border-box; border: 0; border-radius: 12px; padding: 20px; background: #30343b; color: inherit; }
   #histo::backdrop { background: #0008; }
   #histo form { display: flex; justify-content: space-between; align-items: center; }
@@ -86,8 +81,6 @@
     <div id="pct">–</div>
     <div class="piste" style="margin-top:10px"><div id="barre"></div></div>
     <div id="commandes" role="group" aria-label="Commandes de l'imprimante">
-      <button id="pause" disabled>Pause</button>
-      <button id="stop" disabled>Arrêter</button>
       <button class="lumiere" disabled>Lumière</button>
     </div>
     <div id="retour" role="status"></div>
@@ -123,11 +116,6 @@
     </div>
   </section>
 </aside>
-<dialog id="confirmer" aria-labelledby="question">
-  <h1 id="question"></h1>
-  <p id="precision"></p>
-  <form method="dialog"><button value="" autofocus>Annuler</button><button id="oui" value="oui"></button></form>
-</dialog>
 <dialog id="histo" aria-labelledby="titrehisto">
   <form method="dialog"><h1 id="titrehisto">Historique des impressions</h1><button>Fermer</button></form>
   <p id="total"></p>
@@ -236,7 +224,7 @@ function analyser(txt) {
   caler(temps, reperes)
   const quand = new Float32Array(n / 5) // début et fin de pose de chaque trait
   for (let i = 0; i < temps.length; i++) if (poses[i] > (poses[i - 1] || 0)) quand.set([temps[i - 1] ?? 0, temps[i]], poses[i] * 2 - 2)
-  return { quand, imprimante: /^; printer_model = (.*)$/m.exec(tete)?.[1].trim() || '', pts, temps, poses, actions, reperes, filaments, typePlateau: /^; curr_bed_type = (.*)$/m.exec(tete)?.[1] || '', data: buf.subarray(0, n), fins, zs, types, plateau: zone ? [+zone[1], +zone[2]] : [256, 256] }
+  return { quand, hauteur: +/^; printable_height = ([\d.]+)/m.exec(tete)?.[1] || 256, structure: /^; printer_structure = (\w+)/m.exec(tete)?.[1] || '', imprimante: /^; printer_model = (.*)$/m.exec(tete)?.[1].trim() || '', pts, temps, poses, actions, reperes, filaments, typePlateau: /^; curr_bed_type = (.*)$/m.exec(tete)?.[1] || '', data: buf.subarray(0, n), fins, zs, types, plateau: zone ? [+zone[1], +zone[2]] : [256, 256] }
 }
 
 // Le temps distance/vitesse ignore les accélérations : on l'étire pour que chaque
@@ -281,11 +269,10 @@ function moment({ temps, pts, poses, actions }, t, allure = 1) { // où en est l
 const gl = $('vue').getContext('webgl2', { antialias: true })
 if (!gl) document.body.textContent = 'WebGL 2 est nécessaire.'
 const LUMIERE = [.42, -.55, .95].map((v, i, a) => v / Math.hypot(...a))
-const LAMPE = [284, 147, 70].map(v => v.toFixed(1))
 const ECLAIRAGE = `#version 300 es
   precision highp float; precision highp sampler2DShadow;
   uniform sampler2DShadow ombres; uniform mat4 ml; uniform vec3 oeil; uniform float pas;
-  uniform float lampe; // 1 = lumière de l'imprimante allumée
+  uniform float lampe; uniform vec3 lampePos, lampeDir; // 1 = lumière de l'imprimante allumée
   float eclaire(vec3 p) { // 1 = en pleine lumière, 0 = à l'ombre ; bords adoucis
     vec3 q = (ml * vec4(p, 1)).xyz * .5 + .5; float s = 0.;
     if (any(lessThan(q, vec3(0))) || any(greaterThan(q, vec3(1)))) return 1.;
@@ -298,8 +285,8 @@ const ECLAIRAGE = `#version 300 es
     float d = max(dot(n, L), 0.), o = d > 0. ? eclaire(p + n * .7) : 0.;
     vec3 ciel = mix(vec3(.16, .15, .15), vec3(.36, .385, .43), n.z * .5 + .5);
     float contre = max(dot(n, normalize(vec3(-.8, -.3, .25))), 0.) * .16; // petite lumière d'appoint à gauche
-    vec3 vl = vec3(${LAMPE}) - p; float dl = length(vl); vl /= dl; // ponytail: pas d'ombre portée pour la lampe, il faudrait une 2e carte d'ombres
-    float proj = lampe * smoothstep(.25, .8, dot(-vl, normalize(vec3(-170, -75, -62)))) * 7. / (1. + dl * dl / 14000.);
+    vec3 vl = lampePos - p; float dl = length(vl); vl /= dl; // ponytail: pas d'ombre portée pour la lampe, il faudrait une 2e carte d'ombres
+    float proj = lampe * smoothstep(.25, .8, dot(-vl, lampeDir)) * 7. / (1. + dl * dl / 14000.);
     c = pow(c, vec3(2.2)) * ((ciel + contre + d * o * vec3(.76, .73, .68)) * (1. - .55 * lampe) + proj * max(dot(n, vl), 0.) * vec3(.78, .93, 1.))
       + brillant * proj * .5 * pow(max(dot(n, normalize(vl + V)), 0.), 40.) * vec3(.78, .93, 1.);
     c += brillant * (pow(max(dot(n, normalize(L + V)), 0.), 48.) * o + .12 * pow(1. - max(dot(n, V), 0.), 4.));
@@ -385,6 +372,8 @@ const pPiece = programme(VS_PIECE, ECLAIRAGE + `in vec3 coul; in vec2 uv; in vec
   uniform sampler2D img; uniform int genre; uniform float brillant; // genre : 0 = uni, 1 = plateau, 2 = sol (ombre seule)
   void main() {
     if (genre == 2) { float a = (1. - eclaire(pos)) * .42 * smoothstep(900., 250., length(pos.xy - 150.)); o = vec4(0, 0, 0, a); return; }
+    if (genre == 5) { // vitre : un léger voile, plus clair en vue rasante
+      vec3 V = normalize(oeil - pos); float k = pow(1. - abs(dot(normalize(n), V)), 3.); float a = .1 + .25 * k; o = vec4(vec3(.62, .68, .74) * a * (.35 + k), a); return; }
     if (genre == 4) { o = vec4(mix(vec3(.45, .47, .5), vec3(.93, .98, 1), lampe), 1); return; } // verre de la lampe
     if (genre == 3) { o = vec4(texture(img, uv).rgb, 1); return; } // écran lumineux
     o = vec4(rendre(genre == 1 ? texture(img, uv).rgb : coul, normalize(n), pos, brillant), 1);
@@ -473,30 +462,138 @@ async function texturer(type = '') {
 }
 texturer()
 
-// Imprimante A1 redessinée, aux proportions approchées (aucun modèle 3D officiel n'est fourni).
-// Comme la vraie : le plateau avance en Y, le portique monte en Z, la tête glisse en X. Buse à l'origine.
-const YB = 128, CLAIR = 0xdcdee0, GRIS = 0x9a9fa5, NOIR = 0x2b2d30, METAL = 0xb9bdc2, LAITON = 0xd9a441
+// Imprimantes redessinées d'après leurs dimensions, aux proportions approchées (aucun modèle 3D officiel n'est fourni).
+const CLAIR = 0xdcdee0, GRIS = 0x9a9fa5, NOIR = 0x2b2d30, METAL = 0xb9bdc2, LAITON = 0xd9a441
 const pieces = f => { const t = []; f(t); return maillage(t) }
-const BOBINE = [64, 187, 474] // flanc gauche, axe en x
-const chassis = pieces(t => {
-  pave(t, CLAIR, -45, -22, -76, 301, 292, -38, 14); pave(t, NOIR, -36, -12, -84, 292, 282, -72, 4)
-  for (const x of [-30, 262]) for (const y of [-2, 250]) cylindre(t, 0x1d1e20, 2, [x + 12, y + 12, -88], 11, 8) // pieds
-  for (const x of [46, 202]) { pave(t, NOIR, x, -10, -40, x + 8, 280, -34, 1); cylindre(t, METAL, 1, [x + 4, -6, -31], 4, 282) } // rails
-  for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) cylindre(t, 0x3a3c40, 0, [300.4, 20 + i * 7, -66 + j * 6], 1.8, 1, .2) // aérations
-  for (const x of [-76, 296]) {
-    pave(t, CLAIR, x, 166, -78, x + 36, 208, 366, 7); pave(t, GRIS, x - 2, 160, -86, x + 38, 214, -52, 6)
-    pave(t, NOIR, x + 14, 164.6, -40, x + 22, 168, 340, 1); cylindre(t, METAL, 2, [x + 18, 163, -45], 3, 390) // glissière et vis
+const STYLES = { // genre, puis couleur du corps pour les caissons ; plein : écran encastré, dome : bobines sous capot
+  'A1': { genre: 'portique' }, 'A2L': { genre: 'portique' }, 'A1 mini': { genre: 'potence' },
+  'P1P': { corps: 0x34363a, ouvert: true }, 'P1S': { corps: 0x55575c }, 'P2S': { corps: 0x74777c }, 'P3C': { corps: 0x55575c, dome: true },
+  'X1': { corps: 0x94979c }, 'X1 Carbon': { corps: 0xcfd2d5 }, 'X1E': { corps: 0x64666a }, 'X2D': { corps: 0x505257 },
+  'H2S': { corps: 0x83868b, plein: true }, 'H2D': { corps: 0xc6c9cc, plein: true }, 'H2D Pro': { corps: 0x34363a, plein: true },
+  'H2C': { corps: 0x44464a, plein: true }, 'H3C': { corps: 0xc6c9cc, dome: true },
+}
+const teteA1 = pieces(t => {
+  pave(t, NOIR, -27, -30, 9, 27, 32, 26, 6); pave(t, NOIR, -13, -46, 10, 13, -20, 20, 5) // capot et bec
+  pave(t, CLAIR, -25, -26, 24, 25, 36, 96, 7); pave(t, NOIR, -20, -28, 34, 20, -24, 84, 5)
+  tour(t, LAITON, 1, [0, -28, 59], [[0, -4], [9, -4], [9, -5.5], [14, -5.5], [15.5, -4], [15.5, 1]]); cylindre(t, 0x8c6a26, 1, [0, -33.4, 59], 4, 2)
+  pave(t, GRIS, 25, -6, 40, 28, 24, 82, 1); for (let i = 0; i < 5; i++) pave(t, NOIR, 27.4, -2, 46 + i * 7, 28.6, 20, 49 + i * 7, .4)
+  cylindre(t, 0x1f2123, 2, [16, 32, 74], 4.4, 12); cylindre(t, NOIR, 2, [0, 6, 94], 7, 12); cylindre(t, METAL, 2, [0, 6, 104], 4, 12)
+})
+const dalle = (x, X, y, z, Z) => pieces(t => { // écran, texture de 0 à 1
+  for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) t.push(x + u * (X - x), y, z + v * (Z - z), 0, -1, 0, u, v, 1, 1, 1)
+})
+// Une machine : pièces fixes, pièces mobiles et repères. La buse est à l'origine des pièces mobiles.
+function batir({ imprimante, plateau: [L, P], hauteur: H, structure }) {
+  const style = STYLES[imprimante.replace('Bambu Lab ', '')] || (structure === 'i3' ? { genre: 'portique' } : { corps: 0x74777c })
+  return style.genre ? batirPortique(L, P, H, style.genre === 'potence') : batirCaisson(L, P, H, style)
+}
+// A1, A2L, A1 mini : le plateau avance en Y, le portique monte en Z, la tête glisse en X.
+function batirPortique(L, P, H, potence) {
+  const Y = P / 2, dx = L - 256, dh = H - 256, g = potence ? L + 40 : -76 // colonne de gauche ; l'A1 mini n'a que celle de droite
+  const colonnes = potence ? [L + 40] : [-76, L + 40], arriere = P + 36, haut = 378 + dh, bras = potence ? -52 : -78
+  const chassis = pieces(t => {
+    pave(t, CLAIR, -45, -22, -76, L + 45, arriere, -38, 14); pave(t, NOIR, -36, -12, -84, L + 36, arriere - 10, -72, 4)
+    for (const x of [-18, L + 18]) for (const y of [10, P + 6]) cylindre(t, 0x1d1e20, 2, [x, y, -88], 11, 8) // pieds
+    for (const x of [L * .18, L * .79]) { pave(t, NOIR, x, -10, -40, x + 8, P + 24, -34, 1); cylindre(t, METAL, 1, [x + 4, -6, -31], 4, P + 26) } // rails
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) cylindre(t, 0x3a3c40, 0, [L + 44.4, 20 + i * 7, -66 + j * 6], 1.8, 1, .2) // aérations
+    for (const x of colonnes) {
+      pave(t, CLAIR, x, Y + 38, -78, x + 36, Y + 80, haut - 12, 7); pave(t, GRIS, x - 2, Y + 32, -86, x + 38, Y + 86, -52, 6)
+      pave(t, NOIR, x + 14, Y + 36.6, -40, x + 22, Y + 40, haut - 38, 1); cylindre(t, METAL, 2, [x + 18, Y + 35, -45], 3, haut + 12) // glissière et vis
+    }
+    if (potence) pave(t, CLAIR, g - 4, Y + 34, haut - 26, g + 40, Y + 84, haut, 8)
+    else { pave(t, CLAIR, -78, Y + 36, haut - 32, L + 78, Y + 82, haut, 8); pave(t, GRIS, L / 2 - 28, Y + 35, haut - 22, L / 2 + 28, Y + 38, haut - 10, 1) }
+    // écran, sur un bras à droite, puis lampe et caméra
+    pave(t, GRIS, L + 40, -24, -62, L + 62, 4, -30, 4); pave(t, NOIR, L - 10, -47, -56, L + 108, -34, 22, 5)
+    pave(t, NOIR, L + 32, Y + 6, 56, L + 54, Y + 32, 84, 4)
+  })
+  const portique = pieces(t => {
+    pave(t, CLAIR, bras - 10, 37, 40, L + 80, 60, 74, 5); for (const z of [66, 48]) cylindre(t, METAL, 0, [bras - 2, 35.5, z], 2.6, L + 76 - bras)
+    for (let i = 0; i <= L / 10; i++) pave(t, 0x7d8288, i * 10 + 2, 36.4, 53, i * 10 + 2.8, 37.4, i % 5 ? 57 : 61, .2) // graduations
+    pave(t, NOIR, L + 62, 26, 24, L + 102, 82, 92, 7); pave(t, CLAIR, L + 100, 36, 34, L + 105, 72, 82, 2)
+    cylindre(t, 0x1f2123, 2, [L + 90, 33, 86], 4.4, 8); cylindre(t, 0x1f2123, 0, [L + 98, 72, 34], 4.6, 8) // passe-câbles
+    pave(t, NOIR, bras - 18, 20, 28, bras + 12, 70, 80, 6); pave(t, 0xd8d8d8, bras - 8, 8, 14, bras + 12, 34, 34, 3) // purge
+  })
+  const seule = [potence ? L + 24 : 64, Y + 59, haut + 96], sol = -88
+  return {
+    sol, tete: teteA1, ecran: dalle(L - 5, L + 103, -47.3, -51, 17), verre: pieces(t => cylindre(t, 0xffffff, 0, [L + 30.5, Y + 19, 70], 8, 2)),
+    lampe: [L + 28, Y + 19, 70], vers: norme([-170 - dx / 2, -75, -62]), dessous: dessous(L, P), centre: [L / 2, Y, 220 + dh / 2], rayon: 480 * Math.max(1, L / 270), dist: 1000 + 1.8 * dx,
+    decal: ici => [0, Y - ici[1], 0], vise: (c, z) => [c[0], Y, z],
+    mobiles: ici => [[chassis, [0, 0, 0], .25], [portique, [0, Y, ici[2]], .3]], place: ici => [ici[0], Y, ici[2]], parois: [],
+    // plusieurs bobines : en rangée sur le portique, ou sur un pied à côté de l'A1 mini
+    bobine: (i, n) => n === 1 ? seule : potence ? [L + 190 + i % 4 * 84, Y + (i >> 2) * 206, sol + 150] : [L / 2 - Math.min(n, 4) * 42 + i % 4 * 84 + 10, seule[1] + (i >> 2) * 206, seule[2]],
+    support(t, B, n) {
+      const bas = n > 1 && potence ? sol : haut - 4
+      cylindre(t, GRIS, 0, [B[0] - 8, B[1], B[2]], 24, 78, 2); pave(t, GRIS, B[0] + 66, B[1] - 9, bas, B[0] + 76, B[1] + 9, B[2], 3)
+      if (n > 1 && potence) pave(t, GRIS, B[0] - 10, B[1] - 70, bas, B[0] + 76, B[1] + 70, bas + 12, 4)
+      else if (potence) pave(t, GRIS, g + 10, B[1] - 9, bas, B[0] + 76, B[1] + 9, bas + 12, 3)
+    },
+    sortie: B => [B[0] + 30, B[1] - 87, B[2]], entree: ici => [ici[0], Y + 6, ici[2] + 114],
+    gaines(t, [x, , z], dy) {
+      const c = 0x1f2123, D = L + 82, arche = 70 + (D - x) * .22
+      // tête → boîtier droit du portique : une arche qui s'ouvre et se referme avec X
+      tube(t, c, 2.8, [x + 16, Y + 32, z + 84], [x + 18, Y + 24, z + 84 + arche], [D + 7, Y + 18, z + 88 + arche], [D + 8, Y + 33, z + 90])
+      // boîtier droit → socle : une boucle qui se tend quand le portique monte
+      tube(t, c, 3.2, [D + 16, Y + 72, z + 34], [D + 92, Y + 96, z - 10], [D + 62, arriere - 30, -92], [L + 44, arriere - 30, -60])
+      // plateau chauffant → arrière du socle, puis alimentation
+      tube(t, c, 2.6, [L * .59, P - 6 + dy, -12], [L * .59, P + 74 + dy, -8], [L * .66, arriere + 58, -58], [L * .66, arriere - 6, -58])
+      tube(t, c, 3.4, [L - 6, arriere - 4, -64], [L - 6, arriere + 88, -60], [L + 74, arriere + 88, -86], [L + 214, arriere + 128, -84.5])
+    },
   }
-  pave(t, CLAIR, -78, 164, 346, 334, 210, 378, 8); pave(t, GRIS, 100, 163, 356, 156, 166, 368, 1)
-  // écran, sur un bras à droite
-  pave(t, GRIS, 296, -24, -62, 318, 4, -30, 4); pave(t, NOIR, 246, -47, -56, 364, -34, 22, 5)
-  pave(t, NOIR, 288, 134, 56, 310, 160, 84, 4) // lampe et caméra
-  pave(t, GRIS, 82, 178, 374, 102, 196, 474, 5); cylindre(t, GRIS, 0, [56, BOBINE[1], BOBINE[2]], 24, 76, 2) // support de bobine
+}
+const dessous = (L, P) => pieces(t => {
+  pave(t, METAL, 0, 0, -9, L, P, -.6, 2.5); pave(t, NOIR, 36, 50, -30, L - 36, P - 50, -9, 5)
+  for (const x of [L * .195, L * .805]) for (const y of [P * .27, P * .66]) pave(t, GRIS, x - 9, y, -37, x + 9, y + 26, -26, 3)
 })
-const E = [251, 359, -51, 17], ecran = pieces(t => { // dalle, texture de 0 à 1
-  for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) t.push(E[0] + u * (E[1] - E[0]), -47.3, E[2] + v * (E[3] - E[2]), 0, -1, 0, u, v, 1, 1, 1)
+// Séries P, X et H : la tête se déplace en X et Y à hauteur fixe, le plateau descend.
+function batirCaisson(L, P, H, { corps, ouvert, plein, dome }) {
+  const x = -64, X = L + 66, y = -58, Y = P + 72, bas = -(H + 105), haut = 95, bandeau = plein || dome ? 74 : 32, m = 22
+  const chassis = pieces(t => {
+    for (const a of [x, X - m]) for (const b of [y, Y - m]) pave(t, corps, a, b, bas + 4, a + m, b + m, haut, 7)
+    pave(t, corps, x, y, bas, X, Y, bas + 34, 8); pave(t, NOIR, x + m, y + m, bas + 30, X - m, Y - m, bas + 37, 2)
+    pave(t, corps, x, y, haut - bandeau, X, y + m, haut, 7); pave(t, corps, x, Y - m, haut - 34, X, Y, haut, 7)
+    for (const a of [x, X - m]) { pave(t, corps, a, y, haut - 32, a + m, Y, haut, 7); for (const b of [y + 12, Y - 34]) cylindre(t, 0x1d1e20, 2, [a + 11, b + 11, bas - 9], 13, 10) }
+    for (const a of [-36, L + 38]) cylindre(t, METAL, 1, [a, y + m, 48], 4, Y - y - 2 * m) // guides en Y
+    for (const [a, b] of [[-34, P * .3], [L + 36, P * .3], [L / 2, P + 40]]) cylindre(t, METAL, 2, [a, b, bas + 36], 4.5, haut - bas - 80) // vis du plateau
+    pave(t, NOIR, x + m, P + 14, -14, x + m + 44, Y - m, 30, 4) // purge
+    pave(t, NOIR, x + m - 2, -20, 38, x + m + 10, 24, 62, 3) // lampe
+    if (!ouvert) pave(t, 0xc9ccd0, X - 34, y - 9, bas + H * .6, X - 26, y - 1, bas + H * .6 + 44, 3) // poignée de la porte
+    if (!plein) pave(t, NOIR, x + 4, y - 8, haut - 12, x + 122, y + 8, haut + 66, 5) // écran posé en haut à gauche
+  })
+  const poutre = pieces(t => {
+    for (const z of [38, 58]) cylindre(t, METAL, 0, [-36, 22, z], 4, L + 74)
+    for (const a of [-50, L + 24]) pave(t, NOIR, a, 6, 32, a + 28, 38, 66, 4)
+  })
+  const e = plein ? [x + 20, x + 114, y - .4, haut - 66, haut - 7] : [x + 9, x + 117, y - 8.4, haut - 7, haut + 61]
+  const mur = (n, a, b, verre) => ({ n, c: a.map((v, i) => (v + b[i]) / 2), verre, piece: pieces(t => pave(t, verre ? NOIR : corps, ...a, ...b, 1)) })
+  const parois = [mur([0, 1, 0], [x + m, Y - 5, bas + 34], [X - m, Y - 1, haut - 34])]
+  if (!ouvert) parois.push(
+    mur([-1, 0, 0], [x + 1, y + m, bas + 34], [x + 5, Y - m, haut - 32]), mur([1, 0, 0], [X - 5, y + m, bas + 34], [X - 1, Y - m, haut - 32]),
+    mur([0, -1, 0], [x + m, y + 1, bas + 34], [X - m, y + 4, haut - bandeau], true), mur([0, 0, 1], [x + m, y + m, haut - 5], [X - m, Y - m, haut - 2], true))
+  if (dome) parois.push(mur([0, 0, 1], [x + 4, y + 50, haut], [X - 4, Y - 4, haut + 226], true))
+  const cy = (y + Y) / 2 + 20
+  return {
+    sol: bas - 9, tete: teteXY, ecran: dalle(...e), verre: pieces(t => cylindre(t, 0xffffff, 0, [x + m + 9.5, 2, 50], 8, 2)),
+    lampe: [x + m + 14, 2, 50], vers: norme([L / 2 - x, P / 2, -90]), dessous: pieces(t => {
+      pave(t, METAL, 0, 0, -9, L, P, -.6, 2.5); pave(t, NOIR, 8, 8, -22, L - 8, P - 8, -9, 4)
+      for (const b of [P * .3]) pave(t, GRIS, -42, b - 12, -32, L + 44, b + 12, -20, 4)
+      pave(t, GRIS, L / 2 - 12, P * .3, -32, L / 2 + 12, P + 48, -20, 4)
+    }), centre: [L / 2, P / 2, (bas + haut + 200) / 2], rayon: (haut - bas + 200) * .5 + L * .75, dist: 1250 + 2.4 * (H - 250) + (L - 256),
+    decal: ici => [0, 0, -ici[2]], vise: c => [c[0], c[1], 0],
+    mobiles: ici => [[chassis, [0, 0, 0], .25], [poutre, [0, ici[1], 0], .5]], place: ici => [ici[0], ici[1], 0], parois,
+    bobine: (i, n) => [L / 2 - Math.min(n, 4) * 42 + i % 4 * 84 + 10, cy + (i >> 2) * 206, haut + 108],
+    support(t, B) { pave(t, NOIR, B[0] - 11, B[1] - 108, haut + 1, B[0] + 75, B[1] + 108, haut + 62, 8) }, // boîtier façon AMS
+    sortie: B => [B[0] + 30, B[1], haut + 4], entree: ici => [ici[0], ici[1] + 4, 92],
+    gaines(t, [a, b]) { // tête → arrière du caisson, puis alimentation
+      tube(t, 0x1f2123, 3.4, [a + 14, b + 18, 84], [a + 14, b + 30, 150], [L * .7, P + 30, 150], [L * .7, Y - 12, 60])
+      tube(t, 0x1f2123, 3.6, [L - 6, Y - 4, bas + 24], [L - 6, Y + 90, bas + 24], [L + 60, Y + 90, bas - 4], [L + 200, Y + 130, bas - 5])
+    },
+  }
+}
+const teteXY = pieces(t => {
+  pave(t, NOIR, -23, -26, 9, 23, 34, 30, 5); pave(t, 0xc9ccd0, -25, -30, 26, 25, 10, 82, 7); pave(t, NOIR, -24, 6, 26, 24, 36, 78, 5)
+  tour(t, 0x6b6f75, 1, [0, -30, 55], [[0, -3], [13, -3], [16, -1.5], [16, 1]]); cylindre(t, 0x2f3134, 1, [0, -34.5, 55], 6, 2)
+  cylindre(t, NOIR, 2, [0, 4, 80], 6, 12)
 })
-const verre = pieces(t => cylindre(t, 0xffffff, 0, [286.5, 147, 70], 8, 2))
 const texEcran = gl.createTexture(), toile = document.createElement('canvas'); toile.width = 864; toile.height = 544
 let peint = ''
 function peindreEcran(pct, etat, couche, reste) {
@@ -513,34 +610,15 @@ function peindreEcran(pct, etat, couche, reste) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
   dessiner()
 }
-const dessousPlateau = pieces(t => {
-  pave(t, METAL, 0, 0, -9, 256, 256, -.6, 2.5); pave(t, NOIR, 36, 50, -30, 220, 206, -9, 5)
-  for (const x of [50, 206]) for (const y of [70, 170]) pave(t, GRIS, x - 9, y, -37, x + 9, y + 26, -26, 3)
-})
-const portique = pieces(t => {
-  pave(t, CLAIR, -88, 37, 40, 336, 60, 74, 5); cylindre(t, METAL, 0, [-80, 35.5, 66], 2.6, 408); cylindre(t, METAL, 0, [-80, 35.5, 48], 2.6, 408)
-  for (let i = 0; i <= 25; i++) pave(t, 0x7d8288, i * 10 + 2, 36.4, 53, i * 10 + 2.8, 37.4, i % 5 ? 57 : 61, .2) // graduations
-  pave(t, NOIR, 318, 26, 24, 358, 82, 92, 7); pave(t, CLAIR, 356, 36, 34, 361, 72, 82, 2)
-  cylindre(t, 0x1f2123, 2, [346, 33, 86], 4.4, 8); cylindre(t, 0x1f2123, 0, [354, 72, 34], 4.6, 8) // passe-câbles
-  pave(t, NOIR, -96, 20, 28, -66, 70, 80, 6); pave(t, 0xd8d8d8, -72, 6, 4, -52, 34, 14, 3) // purge
-})
-const teteA1 = pieces(t => {
-  pave(t, NOIR, -27, -30, 9, 27, 32, 26, 6); pave(t, NOIR, -13, -46, 10, 13, -20, 20, 5) // capot et bec
-  pave(t, CLAIR, -25, -26, 24, 25, 36, 96, 7); pave(t, NOIR, -20, -28, 34, 20, -24, 84, 5)
-  tour(t, LAITON, 1, [0, -28, 59], [[0, -4], [9, -4], [9, -5.5], [14, -5.5], [15.5, -4], [15.5, 1]]); cylindre(t, 0x8c6a26, 1, [0, -33.4, 59], 4, 2)
-  pave(t, GRIS, 25, -6, 40, 28, 24, 82, 1); for (let i = 0; i < 5; i++) pave(t, NOIR, 27.4, -2, 46 + i * 7, 28.6, 20, 49 + i * 7, .4)
-  cylindre(t, 0x1f2123, 2, [16, 32, 74], 4.4, 12); cylindre(t, NOIR, 2, [0, 6, 94], 7, 12); cylindre(t, METAL, 2, [0, 6, 104], 4, 12)
-})
 const buse = pieces(t => tour(t, LAITON, 2, [0, 0, 0], [[0, 0], [.6, 0], [3.2, 3.2], [4.2, 3.2], [4.2, 6], [3, 6], [3, 8], [6, 8], [6, 14], [0, 14]], 32))
 const bloc = pieces(t => { pave(t, CLAIR, -9, -9, 9, 9, 9, 24, 3); cylindre(t, NOIR, 2, [0, 0, 24], 3, 8) }) // tête réduite, sans l'imprimante
 let bobine = null, bobines = ''
-const placeBobine = (i, n) => n === 1 ? BOBINE : [128 - Math.min(n, 4) * 42 + i % 4 * 84 + 10, BOBINE[1] + (i >> 2) * 206, BOBINE[2]]
 function placerBobines(couleurs) { // une par filament, par rangées de quatre
-  if (bobines === (bobines = couleurs.join())) return
+  if (bobines === (bobines = couleurs.join())) return // remis à zéro quand la machine change
   if (bobine) { gl.deleteBuffer(bobine.buf); gl.deleteVertexArray(bobine.vao) }
   bobine = pieces(t => couleurs.forEach((c, i) => {
-    const B = placeBobine(i, couleurs.length)
-    if (couleurs.length > 1) { cylindre(t, GRIS, 0, [B[0] - 8, B[1], B[2]], 24, 78, 2); pave(t, GRIS, B[0] + 66, B[1] - 8, 374, B[0] + 74, B[1] + 8, B[2], 3) }
+    const B = M.bobine(i, couleurs.length)
+    M.support(t, B, couleurs.length)
     for (const d of [0, 60]) tour(t, 0x6b7076, 0, B, [[26, d], [98, d], [100, d + 1], [100, d + 3], [98, d + 4], [26, d + 4], [26, d]])
     const profil = [[26, 4]]; for (let h = 5; h < 60; h += 2.2) profil.push([86, h], [87.6, h + 1.1]); profil.push([26, 60]) // spires
     tour(t, c, 0, B, profil)
@@ -566,26 +644,16 @@ function tube(t, c, rayon, A, B, C, D) {
   }
 }
 const fils = souple(16), cables = souple(4)
-function placerFils(x, z, couleurs) { // quittent l'avant des bobines et descendent jusqu'à l'entrée de la tête
-  const t = [], n = couleurs.length
+function placerFils(ici, couleurs) { // quittent les bobines et descendent jusqu'à l'entrée de la tête
+  const t = [], n = couleurs.length, E = M.entree(ici)
   couleurs.forEach((c, i) => {
-    const B = placeBobine(i, n), A = [B[0] + 30, B[1] - 87, B[2]], D = [x + (i - (n - 1) / 2) * 3.4, YB + 6, z + 114], h = Math.max(60, (A[2] - D[2]) * .55)
-    tube(t, c, 1.5, A, [A[0], A[1] - 6, A[2] - h], [D[0], D[1], D[2] + h], D)
+    const A = M.sortie(M.bobine(i, n)), D = [E[0] + (i - (n - 1) / 2) * 3.4, E[1], E[2]], h = Math.max(20, Math.min(Math.max(60, (A[2] - D[2]) * .55), Math.abs(A[2] - D[2]) + 60))
+    tube(t, c, 1.5, A, [A[0], A[1] - 6, A[2] - (A[2] > D[2] + 60 ? h : -40)], [D[0], D[1], D[2] + h], D)
   })
   remplir(fils, t); fils.n = t.length / 11
 }
-function placerCables(x, z, dy) {
-  const t = [], gaine = 0x1f2123, arche = 70 + (338 - x) * .22
-  // tête → boîtier droit du portique : une arche qui s'ouvre et se referme avec X
-  tube(t, gaine, 2.8, [x + 16, YB + 32, z + 84], [x + 18, YB + 24, z + 84 + arche], [345, YB + 18, z + 88 + arche], [346, YB + 33, z + 90])
-  // boîtier droit → socle : une boucle qui se tend quand le portique monte
-  tube(t, gaine, 3.2, [354, YB + 72, z + 34], [430, YB + 96, z - 10], [400, 262, -92], [300, 262, -60])
-  // plateau chauffant → arrière du socle
-  tube(t, gaine, 2.6, [150, 250 + dy, -12], [150, 330 + dy, -8], [168, 350, -58], [168, 286, -58])
-  // alimentation
-  tube(t, gaine, 3.4, [250, 288, -64], [250, 380, -60], [330, 380, -86], [470, 420, -84.5])
-  remplir(cables, t)
-}
+function placerCables(ici, dy) { const t = []; M.gaines(t, ici, dy); remplir(cables, t); cables.n = t.length / 11 }
+let M = batir({ imprimante: 'Bambu Lab A1', plateau: [256, 256], hauteur: 256, ...JSON.parse(localStorage.machine || '{}') }) // la dernière vue, en attendant le G-code
 const sol = pieces(t => face(t, 0, [-900, -900, 0], [1150, -900, 0], [1150, 1150, 0], [-900, 1150, 0]))
 
 // Carte d'ombres : la scène vue depuis la lumière
@@ -606,12 +674,12 @@ function matriceLumiere(centre, r) {
 let modele = null, traits = null, mode = 'virtuelle', avecImprimante = localStorage.imprimante === 'oui'
 let rot = -.6, incl = .9, dist = 420, cible = [128, 128, 10], prevu = false
 let glisse = [0, 0] // déplacement manuel de la vue, ajouté au point visé
-function cadrerImprimante() { rot = -.55; incl = 1.2; dist = 1000; glisse = [0, 0] }
+function cadrerImprimante() { rot = -.55; incl = M.parois.length ? 1.4 : 1.2; dist = M.dist; glisse = [0, 0] }
 function viser(couche, machine) { // vise le milieu de la couche affichée, en douceur ; vrai si la vue bouge encore
   const c = modele?.centres[couche - 1]
   if (!c) return false
   // avec l'imprimante, le plateau va et vient : on vise sa position moyenne, sinon toute la vue tremblerait
-  const but = [c[0] + glisse[0], (machine ? YB : c[1]) + glisse[1], modele.zs[couche - 1]]
+  const vise = machine ? M.vise(c, modele.zs[couche - 1]) : [...c, modele.zs[couche - 1]], but = [vise[0] + glisse[0], vise[1] + glisse[1], vise[2]]
   const reste = Math.hypot(...but.map((v, i) => v - cible[i])), k = saut || reste < .05 ? 1 : .15
   saut = false; cible = cible.map((v, i) => v + (but[i] - v) * k)
   return k < 1
@@ -631,8 +699,6 @@ function matrice() {
 }
 
 const tete = () => modele && vu !== null ? moment(modele, vu) : modele && direct && mode !== 'types' && dernier.layer_num && dernier.gcode_state !== 'FINISH' ? position(modele, dernier, ecoule(), avance) : null
-const estA1 = () => !modele || modele.imprimante === 'Bambu Lab A1' // seul modèle dessiné
-const machineVisible = () => avecImprimante && estA1()
 function dessiner() {
   if (prevu) return
   prevu = true
@@ -648,27 +714,27 @@ function dessiner() {
       $('c-action').textContent = p ? tr(p.action || 'Autre') : '–'
       $('c-tete').textContent = p ? `X ${p.ici[0].toFixed(0)}  Y ${p.ici[1].toFixed(0)}` : '–'
     }
-    const machine = machineVisible() && mode === 'virtuelle'
-    const ici = p ? p.ici : [-30, YB, modele ? modele.zs[couche - 1] + 5 : 5] // sans suivi, tête garée à gauche
-    const dy = machine ? YB - ici[1] : 0
-    const liste = [[plateau, [0, dy, 0], 1, .05]] // pièce, décalage, genre, brillance
+    const machine = avecImprimante && mode === 'virtuelle'
+    const ici = p ? p.ici : [-30, (modele?.plateau[1] || 256) / 2, modele ? modele.zs[couche - 1] + 5 : 5] // sans suivi, tête garée à gauche
+    const depl = machine ? M.decal(ici) : [0, 0, 0]
+    const liste = [[plateau, depl, 1, .05]] // pièce, décalage, genre, brillance
     if (machine) {
       const teintes = modele?.utilises.length ? modele.utilises.map(f => [0, 1, 2].reduce((a, i) => a * 256 + Math.round(14 + modele.rvb[f * 3 + i] * 241), 0)) : [0x888888]
-      placerBobines(teintes); placerFils(ici[0], ici[2], teintes); placerCables(ici[0], ici[2], dy)
-      const haut = [ici[0], YB, ici[2]]
-      liste.push([dessousPlateau, [0, dy, 0], 0, .3], [chassis, [0, 0, 0], 0, .25], [portique, [0, YB, ici[2]], 0, .3],
-        [teteA1, haut, 0, .35], [buse, haut, 0, .8], [ecran, [0, 0, 0], 3, 0], [verre, [0, 0, 0], 4, 0], [bobine, [0, 0, 0], 0, .3], [fils, [0, 0, 0], 0, .4], [cables, [0, 0, 0], 0, .25])
+      placerBobines(teintes); placerFils(ici, teintes); placerCables(ici, depl[1])
+      const la = M.place(ici), zero = [0, 0, 0]
+      liste.push([M.dessous, depl, 0, .3], ...M.mobiles(ici).map(([o, d, b]) => [o, d, 0, b]), [M.tete, la, 0, .35], [buse, la, 0, .8],
+        [M.ecran, zero, 3, 0], [M.verre, zero, 4, 0], [bobine, zero, 0, .3], [fils, zero, 0, .4], [cables, zero, 0, .25])
     } else if (p) liste.push([buse, ici, 0, .8], [bloc, ici, 0, .35])
     const lots = [[traits, nb], [outil, p ? outil.n : 0]].filter(([o, n]) => o && n)
-    const pieces = (P, ombre) => {
-      for (const [o, dec, genre, brillant] of liste) {
+    const pieces = (P, ombre, quoi = liste) => {
+      for (const [o, dec, genre, brillant] of quoi) {
         gl.uniform3fv(P.u('dec'), dec)
         if (!ombre) { gl.uniform1i(P.u('genre'), genre); gl.uniform1f(P.u('brillant'), brillant); gl.bindTexture(gl.TEXTURE_2D, genre === 3 ? texEcran : image) }
         gl.bindVertexArray(o.vao); gl.drawArrays(gl.TRIANGLES, 0, o.n)
       }
     }
     const depots = (P, m) => {
-      gl.useProgram(P.p); gl.uniformMatrix4fv(P.u('m'), false, m); gl.uniform3f(P.u('dec'), 0, dy, 0)
+      gl.useProgram(P.p); gl.uniformMatrix4fv(P.u('m'), false, m); gl.uniform3fv(P.u('dec'), depl)
       gl.uniform1f(P.u('actuelle'), couche); gl.uniform1i(P.u('parType'), mode === 'types')
       if (modele) gl.uniform3fv(P.u('filaments'), modele.rvb)
       gl.uniform1i(P.u('supports'), $('sansSupports').checked ? 1 : $('supportsVifs').checked ? 2 : 0)
@@ -678,7 +744,7 @@ function dessiner() {
       }
     }
     const [L2, H2] = (modele?.plateau || [256, 256]).map(v => v / 2), haut = modele ? modele.zs[modele.zs.length - 1] : 0
-    const rayon = machine ? 480 : Math.hypot(L2, H2, haut / 2) * 1.12, ml = matriceLumiere(machine ? [128, 128, 220] : [L2, H2, haut / 2], rayon)
+    const rayon = machine ? M.rayon : Math.hypot(L2, H2, haut / 2) * 1.12, ml = matriceLumiere(machine ? M.centre : [L2, H2, haut / 2], rayon)
     gl.enable(gl.DEPTH_TEST); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null)
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, T_OMBRE, T_OMBRE); gl.clear(gl.DEPTH_BUFFER_BIT)
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2, 4)
@@ -693,15 +759,20 @@ function dessiner() {
     const { m, oeil } = matrice()
     for (const P of [pTrait, pPiece]) {
       gl.useProgram(P.p); gl.uniform1i(P.u('ombres'), 1); gl.uniformMatrix4fv(P.u('ml'), false, ml)
-      gl.uniform1f(P.u('lampe'), mode === 'virtuelle' && estA1() && dernier.lumiere === 'on' ? 1 : 0)
+      gl.uniform1f(P.u('lampe'), mode === 'virtuelle' && dernier.lumiere === 'on' ? 1 : 0)
+      gl.uniform3fv(P.u('lampePos'), M.lampe); gl.uniform3fv(P.u('lampeDir'), M.vers)
       gl.uniform3fv(P.u('oeil'), oeil); gl.uniform1f(P.u('pas'), 1.3 / T_OMBRE)
     }
     gl.uniformMatrix4fv(pPiece.u('m'), false, m); gl.uniform1i(pPiece.u('img'), 0)
-    pieces(pPiece)
+    // parois du caisson : pleines au fond, vitrées quand elles sont entre l'œil et la pièce ; elles ne font pas d'ombre
+    const vitre = w => w.verre || w.n[0] * (oeil[0] - w.c[0]) + w.n[1] * (oeil[1] - w.c[1]) + w.n[2] * (oeil[2] - w.c[2]) > 0
+    const parois = machine ? M.parois : []
+    pieces(pPiece); pieces(pPiece, false, parois.filter(w => !vitre(w)).map(w => [w.piece, [0, 0, 0], 0, .15]))
     depots(pTrait, m)
     gl.useProgram(pPiece.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
-    gl.uniform3f(pPiece.u('dec'), 0, 0, machine ? -88 : -1.5); gl.uniform1i(pPiece.u('genre'), 2)
-    gl.bindVertexArray(sol.vao); gl.drawArrays(gl.TRIANGLES, 0, sol.n); gl.disable(gl.BLEND)
+    gl.uniform3f(pPiece.u('dec'), 0, 0, machine ? M.sol : -1.5); gl.uniform1i(pPiece.u('genre'), 2)
+    gl.bindVertexArray(sol.vao); gl.drawArrays(gl.TRIANGLES, 0, sol.n)
+    gl.depthMask(false); pieces(pPiece, false, parois.filter(vitre).map(w => [w.piece, [0, 0, 0], 5, 0])); gl.depthMask(true); gl.disable(gl.BLEND)
   })
 }
 
@@ -737,7 +808,7 @@ function choisirVue(v) {
   mode = v
   for (const b of VUES) $(b).setAttribute('aria-pressed', b === v)
   $('legende').hidden = v !== 'types'; $('reglage').hidden = v === 'types'
-  $('optimp').hidden = v !== 'virtuelle' || !estA1()
+  $('optimp').hidden = v !== 'virtuelle'
   dernierGeste = 0; dessiner()
 }
 $('imprimante').checked = avecImprimante
@@ -855,9 +926,11 @@ async function charger(f) {
     }
     return b[0] < a[0] ? null : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
   })
+  const { imprimante, hauteur, structure } = modele, machine = JSON.stringify({ imprimante, plateau: modele.plateau, hauteur, structure })
+  if (localStorage.machine !== machine) { localStorage.machine = machine; M = batir(JSON.parse(machine)); bobines = '' }
   await chargerPlateau(modele); choisirVue(mode)
   saut = true
-  if (!machineVisible()) cadrer()
+  if (avecImprimante) dist = M.dist; else cadrer()
   $('curseur').max = modele.fins.length; $('horloge').max = Math.ceil(modele.temps[modele.temps.length - 1] / 10) * 10
   $('legende').replaceChildren(...[...modele.types].map(([nom, c]) => {
     const d = document.createElement('div'), i = document.createElement('i')
@@ -898,24 +971,9 @@ async function commander(nom, fait) {
 }
 function boutons() {
   const e = dernier, ok = e.connexion === 'ok' && !attente
-  $('pause').textContent = e.gcode_state === 'PAUSE' ? tr('Reprendre') : tr('Pause')
-  $('pause').disabled = !ok || !['RUNNING', 'PAUSE'].includes(e.gcode_state)
-  $('stop').disabled = !ok || !['RUNNING', 'PAUSE', 'PREPARE'].includes(e.gcode_state)
   for (const b of document.querySelectorAll('.lumiere')) { b.disabled = !ok || !e.lumiere; b.setAttribute('aria-pressed', e.lumiere === 'on') }
   if (eclairage !== (eclairage = e.lumiere)) dessiner()
 }
-function demander(question, precision, oui, danger, suite) {
-  const d = $('confirmer')
-  $('question').textContent = question; $('precision').textContent = precision
-  $('oui').textContent = oui; $('oui').classList.toggle('danger', danger)
-  d.returnValue = ''; d.onclose = () => { if (d.returnValue === 'oui') suite() }
-  d.showModal()
-}
-$('pause').onclick = () => dernier.gcode_state === 'PAUSE' ? commander('resume', e => e.gcode_state !== 'PAUSE') :
-  demander(tr("Mettre l'impression en pause ?"), tr('Tu pourras la reprendre ensuite. Une longue pause peut laisser une marque sur la pièce.'), tr('Mettre en pause'), false,
-    () => commander('pause', e => e.gcode_state !== 'RUNNING'))
-$('stop').onclick = () => demander(tr("Arrêter l'impression ?"), tr("C'est définitif : l'impression ne pourra pas être reprise."), tr("Arrêter l'impression"), true,
-  () => commander('stop', e => !['RUNNING', 'PAUSE', 'PREPARE'].includes(e.gcode_state)))
 for (const b of document.querySelectorAll('.lumiere')) b.onclick = () => { const v = dernier.lumiere === 'on' ? 'off' : 'on'; commander('lumiere-' + v, e => e.lumiere === v) }
 async function maj() {
   if (enCours) return

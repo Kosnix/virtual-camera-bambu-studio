@@ -1,786 +1,104 @@
 {
- "Suivi d'impression": {
-  "en": "Print live view",
-  "es": "Seguimiento de impresión",
-  "it": "Stampa in diretta",
-  "ru": "Печать в реальном времени",
-  "zh": "打印实时视图"
- },
- "Informations d'impression": {
-  "en": "Print information",
-  "es": "Información de impresión",
-  "it": "Informazioni di stampa",
-  "ru": "Сведения о печати",
-  "zh": "打印信息"
- },
- "Connexion…": {
-  "en": "Connecting…",
-  "es": "Conectando…",
-  "it": "Connessione…",
-  "ru": "Подключение…",
-  "zh": "正在连接…"
- },
- "L'ordinateur reste éveillé": {
-  "en": "Computer kept awake",
-  "es": "El ordenador sigue activo",
-  "it": "Il computer resta attivo",
-  "ru": "Компьютер не уснёт",
-  "zh": "电脑保持唤醒"
- },
- "Commandes de l'imprimante": {
-  "en": "Printer controls",
-  "es": "Controles de la impresora",
-  "it": "Comandi della stampante",
-  "ru": "Управление принтером",
-  "zh": "打印机控制"
- },
- "Pause": {
-  "en": "Pause",
-  "es": "Pausa",
-  "it": "Pausa",
-  "ru": "Пауза",
-  "zh": "暂停"
- },
- "Reprendre": {
-  "en": "Resume",
-  "es": "Reanudar",
-  "it": "Riprendi",
-  "ru": "Далее",
-  "zh": "继续"
- },
- "Arrêter": {
-  "en": "Stop",
-  "es": "Detener",
-  "it": "Ferma",
-  "ru": "Стоп",
-  "zh": "停止"
- },
- "Lumière": {
-  "en": "Light",
-  "es": "Luz",
-  "it": "Luce",
-  "ru": "Свет",
-  "zh": "灯光"
- },
- "Couche": {
-  "en": "Layer",
-  "es": "Capa",
-  "it": "Strato",
-  "ru": "Слой",
-  "zh": "层"
- },
- "Temps restant": {
-  "en": "Time left",
-  "es": "Tiempo restante",
-  "it": "Tempo rimasto",
-  "ru": "Осталось",
-  "zh": "剩余时间"
- },
- "Fin prévue": {
-  "en": "Ends at",
-  "es": "Fin previsto",
-  "it": "Fine prevista",
-  "ru": "Окончание",
-  "zh": "预计完成"
- },
- "Buse": {
-  "en": "Nozzle",
-  "es": "Boquilla",
-  "it": "Ugello",
-  "ru": "Сопло",
-  "zh": "喷嘴"
- },
- "Plateau": {
-  "en": "Bed",
-  "es": "Cama",
-  "it": "Piatto",
-  "ru": "Стол",
-  "zh": "热床"
- },
- "Action": {
-  "en": "Action",
-  "es": "Acción",
-  "it": "Azione",
-  "ru": "Действие",
-  "zh": "动作"
- },
- "Tête, estimée": {
-  "en": "Head, estimated",
-  "es": "Cabezal, estimado",
-  "it": "Testina, stimata",
-  "ru": "Голова, оценка",
-  "zh": "打印头（估算）"
- },
- "Affichage": {
-  "en": "Display",
-  "es": "Visualización",
-  "it": "Visualizzazione",
-  "ru": "Отображение",
-  "zh": "显示"
- },
- "Vue": {
-  "en": "View",
-  "es": "Vista",
-  "it": "Vista",
-  "ru": "Вид",
-  "zh": "视图"
- },
- "Caméra virtuelle": {
-  "en": "Virtual camera",
-  "es": "Cámara virtual",
-  "it": "Camera virtuale",
-  "ru": "Виртуальная камера",
-  "zh": "虚拟摄像头"
- },
- "Types de lignes": {
-  "en": "Line types",
-  "es": "Tipos de línea",
-  "it": "Tipi di linea",
-  "ru": "Типы линий",
-  "zh": "线条类型"
- },
- "Afficher l'imprimante": {
-  "en": "Show the printer",
-  "es": "Mostrar la impresora",
-  "it": "Mostra la stampante",
-  "ru": "Показать принтер",
-  "zh": "显示打印机"
- },
- "Masquer les supports": {
-  "en": "Hide supports",
-  "es": "Ocultar soportes",
-  "it": "Nascondi supporti",
-  "ru": "Скрыть поддержки",
-  "zh": "隐藏支撑"
- },
- "Supports en surbrillance": {
-  "en": "Highlight supports",
-  "es": "Resaltar soportes",
-  "it": "Evidenzia supporti",
-  "ru": "Выделить поддержки",
-  "zh": "高亮支撑"
- },
- "Couleur du plateau": {
-  "en": "Plate colour",
-  "es": "Color de la placa",
-  "it": "Colore del piatto",
-  "ru": "Цвет пластины",
-  "zh": "打印板颜色"
- },
- "Avance de la tête": {
-  "en": "Head offset",
-  "es": "Adelanto del cabezal",
-  "it": "Anticipo testina",
-  "ru": "Опережение головы",
-  "zh": "打印头提前量"
- },
- "G-code affiché": {
-  "en": "Displayed G-code",
-  "es": "G-code mostrado",
-  "it": "G-code mostrato",
-  "ru": "Показанный G-code",
-  "zh": "显示的 G-code"
- },
- "Historique des impressions": {
-  "en": "Print history",
-  "es": "Historial de impresiones",
-  "it": "Cronologia stampe",
-  "ru": "История печати",
-  "zh": "打印历史"
- },
- "Annuler": {
-  "en": "Cancel",
-  "es": "Cancelar",
-  "it": "Annulla",
-  "ru": "Отмена",
-  "zh": "取消"
- },
- "Fermer": {
-  "en": "Close",
-  "es": "Cerrar",
-  "it": "Chiudi",
-  "ru": "Закрыть",
-  "zh": "关闭"
- },
- "Couche affichée": {
-  "en": "Displayed layer",
-  "es": "Capa mostrada",
-  "it": "Strato mostrato",
-  "ru": "Показанный слой",
-  "zh": "显示的层"
- },
- "Heure": {
-  "en": "Time",
-  "es": "Hora",
-  "it": "Ora",
-  "ru": "Время",
-  "zh": "时间"
- },
- "Heure affichée": {
-  "en": "Displayed time",
-  "es": "Hora mostrada",
-  "it": "Ora mostrata",
-  "ru": "Показанное время",
-  "zh": "显示的时间"
- },
- "Pièce complète": {
-  "en": "Full part",
-  "es": "Pieza completa",
-  "it": "Pezzo completo",
-  "ru": "Вся деталь",
-  "zh": "完整模型"
- },
- "Direct": {
-  "en": "Live",
-  "es": "En directo",
-  "it": "Diretta",
-  "ru": "Сейчас",
-  "zh": "实时"
- },
- "Plein écran": {
-  "en": "Full screen",
-  "es": "Pantalla completa",
-  "it": "Schermo intero",
-  "ru": "Во весь экран",
-  "zh": "全屏"
- },
- "Caméra de l'imprimante": {
-  "en": "Printer camera",
-  "es": "Cámara de la impresora",
-  "it": "Camera della stampante",
-  "ru": "Камера принтера",
-  "zh": "打印机摄像头"
- },
- "Masquer": {
-  "en": "Hide",
-  "es": "Ocultar",
-  "it": "Nascondi",
-  "ru": "Скрыть",
-  "zh": "隐藏"
- },
- "Masquer la caméra réelle": {
-  "en": "Hide the real camera",
-  "es": "Ocultar la cámara real",
-  "it": "Nascondi la camera reale",
-  "ru": "Скрыть реальную камеру",
-  "zh": "隐藏真实摄像头"
- },
- "Afficher la caméra réelle": {
-  "en": "Show the real camera",
-  "es": "Mostrar la cámara real",
-  "it": "Mostra la camera reale",
-  "ru": "Показать реальную камеру",
-  "zh": "显示真实摄像头"
- },
- "Caméra indisponible": {
-  "en": "Camera unavailable",
-  "es": "Cámara no disponible",
-  "it": "Camera non disponibile",
-  "ru": "Камера недоступна",
-  "zh": "摄像头不可用"
- },
- "G-code disparu": {
-  "en": "G-code no longer available",
-  "es": "El G-code ya no está disponible",
-  "it": "G-code non più disponibile",
-  "ru": "G-code больше недоступен",
-  "zh": "G-code 已不可用"
- },
- "Paroi extérieure": {
-  "en": "Outer wall",
-  "es": "Pared exterior",
-  "it": "Parete esterna",
-  "ru": "Внешняя стенка",
-  "zh": "外墙"
- },
- "Paroi intérieure": {
-  "en": "Inner wall",
-  "es": "Pared interior",
-  "it": "Parete interna",
-  "ru": "Внутренняя стенка",
-  "zh": "内墙"
- },
- "Surplomb": {
-  "en": "Overhang",
-  "es": "Voladizo",
-  "it": "Sporgenza",
-  "ru": "Нависание",
-  "zh": "悬垂"
- },
- "Remplissage": {
-  "en": "Infill",
-  "es": "Relleno",
-  "it": "Riempimento",
-  "ru": "Заполнение",
-  "zh": "填充"
- },
- "Remplissage plein": {
-  "en": "Solid infill",
-  "es": "Relleno sólido",
-  "it": "Riempimento solido",
-  "ru": "Сплошное заполнение",
-  "zh": "实心填充"
- },
- "Surface supérieure": {
-  "en": "Top surface",
-  "es": "Superficie superior",
-  "it": "Superficie superiore",
-  "ru": "Верхняя поверхность",
-  "zh": "顶面"
- },
- "Surface inférieure": {
-  "en": "Bottom surface",
-  "es": "Superficie inferior",
-  "it": "Superficie inferiore",
-  "ru": "Нижняя поверхность",
-  "zh": "底面"
- },
- "Pont": {
-  "en": "Bridge",
-  "es": "Puente",
-  "it": "Ponte",
-  "ru": "Мост",
-  "zh": "桥接"
- },
- "Support": {
-  "en": "Support",
-  "es": "Soporte",
-  "it": "Supporto",
-  "ru": "Поддержка",
-  "zh": "支撑"
- },
- "Interface support": {
-  "en": "Support interface",
-  "es": "Interfaz de soporte",
-  "it": "Interfaccia supporto",
-  "ru": "Связующий слой поддержки",
-  "zh": "支撑面"
- },
- "Bordure": {
-  "en": "Brim",
-  "es": "Borde",
-  "it": "Brim",
-  "ru": "Кайма",
-  "zh": "裙边"
- },
- "Tour de purge": {
-  "en": "Prime tower",
-  "es": "Torre de purga",
-  "it": "Torre di spurgo",
-  "ru": "Черновая башня",
-  "zh": "擦料塔"
- },
- "Autre": {
-  "en": "Other",
-  "es": "Otro",
-  "it": "Altro",
-  "ru": "Прочее",
-  "zh": "其他"
- },
- "Déplacement": {
-  "en": "Travel",
-  "es": "Desplazamiento",
-  "it": "Spostamento",
-  "ru": "Перемещение",
-  "zh": "空驶"
- },
- "{h} h {m} min": {
-  "en": "{h} h {m} min",
-  "es": "{h} h {m} min",
-  "it": "{h} h {m} min",
-  "ru": "{h} ч {m} мин",
-  "zh": "{h} 小时 {m} 分"
- },
- "{m} min": {
-  "en": "{m} min",
-  "es": "{m} min",
-  "it": "{m} min",
-  "ru": "{m} мин",
-  "zh": "{m} 分钟"
- },
- "Après": {
-  "en": "After",
-  "es": "Después de",
-  "it": "Dopo",
-  "ru": "Через",
-  "zh": "经过"
- },
- "Faite vers": {
-  "en": "Done around",
-  "es": "Hecha hacia las",
-  "it": "Fatto verso le",
-  "ru": "Готов около",
-  "zh": "约完成于"
- },
- "Prévue vers": {
-  "en": "Expected around",
-  "es": "Prevista hacia las",
-  "it": "Previsto verso le",
-  "ru": "Ожидается около",
-  "zh": "预计约"
- },
- "Impressions : {n} · terminées : {f} · filament : environ {g} g": {
-  "en": "Prints: {n} · finished: {f} · filament: about {g} g",
-  "es": "Impresiones: {n} · terminadas: {f} · filamento: unos {g} g",
-  "it": "Stampe: {n} · completate: {f} · filamento: circa {g} g",
-  "ru": "Печатей: {n} · завершено: {f} · филамент: около {g} г",
-  "zh": "打印：{n} · 已完成：{f} · 耗材：约 {g} 克"
- },
- "Rien pour l'instant : l'impression en cours s'ajoutera ici quand elle sera finie.": {
-  "en": "Nothing yet: the current print will appear here once it is finished.",
-  "es": "Nada por ahora: la impresión en curso aparecerá aquí cuando termine.",
-  "it": "Ancora niente: la stampa in corso apparirà qui una volta finita.",
-  "ru": "Пока пусто: текущая печать появится здесь после завершения.",
-  "zh": "暂无记录：当前打印完成后会显示在这里。"
- },
- "Impression": {
-  "en": "Print",
-  "es": "Impresión",
-  "it": "Stampa",
-  "ru": "Печать",
-  "zh": "打印"
- },
- "Date": {
-  "en": "Date",
-  "es": "Fecha",
-  "it": "Data",
-  "ru": "Дата",
-  "zh": "日期"
- },
- "Durée": {
-  "en": "Duration",
-  "es": "Duración",
-  "it": "Durata",
-  "ru": "Длительность",
-  "zh": "时长"
- },
- "Filament": {
-  "en": "Filament",
-  "es": "Filamento",
-  "it": "Filamento",
-  "ru": "Филамент",
-  "zh": "耗材"
- },
- "Résultat": {
-  "en": "Result",
-  "es": "Resultado",
-  "it": "Risultato",
-  "ru": "Результат",
-  "zh": "结果"
- },
- "Sans nom": {
-  "en": "Untitled",
-  "es": "Sin nombre",
-  "it": "Senza nome",
-  "ru": "Без названия",
-  "zh": "未命名"
- },
- "Terminée": {
-  "en": "Finished",
-  "es": "Terminada",
-  "it": "Completata",
-  "ru": "Завершена",
-  "zh": "已完成"
- },
- "Arrêtée": {
-  "en": "Stopped",
-  "es": "Detenida",
-  "it": "Interrotta",
-  "ru": "Остановлена",
-  "zh": "已停止"
- },
- "Fin non vue": {
-  "en": "End not seen",
-  "es": "Fin no visto",
-  "it": "Fine non vista",
-  "ru": "Конец не замечен",
-  "zh": "未记录到结束"
- },
- "Impression en cours": {
-  "en": "Printing",
-  "es": "Imprimiendo",
-  "it": "Stampa in corso",
-  "ru": "Идёт печать",
-  "zh": "正在打印"
- },
- "En pause": {
-  "en": "Paused",
-  "es": "En pausa",
-  "it": "In pausa",
-  "ru": "На паузе",
-  "zh": "已暂停"
- },
- "Préparation": {
-  "en": "Preparing",
-  "es": "Preparando",
-  "it": "Preparazione",
-  "ru": "Подготовка",
-  "zh": "准备中"
- },
- "Au repos": {
-  "en": "Idle",
-  "es": "En reposo",
-  "it": "Inattiva",
-  "ru": "Ожидание",
-  "zh": "空闲"
- },
- "Envoi…": {
-  "en": "Sending…",
-  "es": "Enviando…",
-  "it": "Invio…",
-  "ru": "Отправка…",
-  "zh": "正在发送…"
- },
- "Commande non envoyée : l'imprimante n'est pas prête.": {
-  "en": "Command not sent: the printer is not ready.",
-  "es": "Orden no enviada: la impresora no está lista.",
-  "it": "Comando non inviato: la stampante non è pronta.",
-  "ru": "Команда не отправлена: принтер не готов.",
-  "zh": "命令未发送：打印机未就绪。"
- },
- "Mettre l'impression en pause ?": {
-  "en": "Pause the print?",
-  "es": "¿Pausar la impresión?",
-  "it": "Mettere in pausa la stampa?",
-  "ru": "Приостановить печать?",
-  "zh": "暂停打印？"
- },
- "Tu pourras la reprendre ensuite. Une longue pause peut laisser une marque sur la pièce.": {
-  "en": "You can resume it later. A long pause may leave a mark on the part.",
-  "es": "Podrás reanudarla después. Una pausa larga puede dejar una marca en la pieza.",
-  "it": "Potrai riprenderla in seguito. Una pausa lunga può lasciare un segno sul pezzo.",
-  "ru": "Её можно будет продолжить. Долгая пауза может оставить след на детали.",
-  "zh": "之后可以继续。长时间暂停可能会在模型上留下痕迹。"
- },
- "Mettre en pause": {
-  "en": "Pause",
-  "es": "Pausar",
-  "it": "Metti in pausa",
-  "ru": "Приостановить",
-  "zh": "暂停"
- },
- "Arrêter l'impression ?": {
-  "en": "Stop the print?",
-  "es": "¿Detener la impresión?",
-  "it": "Interrompere la stampa?",
-  "ru": "Остановить печать?",
-  "zh": "停止打印？"
- },
- "C'est définitif : l'impression ne pourra pas être reprise.": {
-  "en": "This is final: the print cannot be resumed.",
-  "es": "Es definitivo: la impresión no se podrá reanudar.",
-  "it": "È definitivo: la stampa non potrà essere ripresa.",
-  "ru": "Это окончательно: продолжить печать будет нельзя.",
-  "zh": "此操作不可撤销：打印将无法继续。"
- },
- "Arrêter l'impression": {
-  "en": "Stop the print",
-  "es": "Detener la impresión",
-  "it": "Interrompi la stampa",
-  "ru": "Остановить печать",
-  "zh": "停止打印"
- },
- "Aucune impression": {
-  "en": "No print",
-  "es": "Ninguna impresión",
-  "it": "Nessuna stampa",
-  "ru": "Нет печати",
-  "zh": "没有打印任务"
- },
- "Pas de G-code correspondant : ouvre et tranche le projet dans Bambu Studio, ou choisis-le en bas de cette colonne.": {
-  "en": "No matching G-code: open and slice the project in Bambu Studio, or pick it at the bottom of this column.",
-  "es": "No hay G-code que coincida: abre y lamina el proyecto en Bambu Studio, o elígelo al final de esta columna.",
-  "it": "Nessun G-code corrispondente: apri ed esegui lo slicing del progetto in Bambu Studio, oppure sceglilo in fondo a questa colonna.",
-  "ru": "Подходящий G-code не найден: откройте и нарежьте проект в Bambu Studio или выберите файл внизу этой колонки.",
-  "zh": "没有匹配的 G-code：请在 Bambu Studio 中打开并切片该项目，或在本栏底部选择。"
- },
- "L'imprimante n'a pas réagi. Vérifie sur son écran.": {
-  "en": "The printer did not react. Check its screen.",
-  "es": "La impresora no ha reaccionado. Compruébalo en su pantalla.",
-  "it": "La stampante non ha reagito. Controlla il suo schermo.",
-  "ru": "Принтер не отреагировал. Проверьте его экран.",
-  "zh": "打印机没有响应，请查看其屏幕。"
- },
- "Couche {n} / {total}": {
-  "en": "Layer {n} / {total}",
-  "es": "Capa {n} / {total}",
-  "it": "Strato {n} / {total}",
-  "ru": "Слой {n} / {total}",
-  "zh": "第 {n} / {total} 层"
- },
- "Reste {duree}": {
-  "en": "{duree} left",
-  "es": "Quedan {duree}",
-  "it": "Restano {duree}",
-  "ru": "Ещё {duree}",
-  "zh": "剩余 {duree}"
- },
- "Choix automatique": {
-  "en": "Automatic choice",
-  "es": "Elección automática",
-  "it": "Scelta automatica",
-  "ru": "Автоматический выбор",
-  "zh": "自动选择"
- },
- "Plateau {n}": {
-  "en": "Plate {n}",
-  "es": "Placa {n}",
-  "it": "Piatto {n}",
-  "ru": "Пластина {n}",
-  "zh": "打印板 {n}"
- },
- "Tranchage": {
-  "en": "Slice",
-  "es": "Laminado",
-  "it": "Slicing",
-  "ru": "Нарезка",
-  "zh": "切片"
- },
- "{n} couches": {
-  "en": "{n} layers",
-  "es": "{n} capas",
-  "it": "{n} strati",
-  "ru": "слоёв: {n}",
-  "zh": "{n} 层"
- },
- "Le suivi est arrêté : relance-le.": {
-  "en": "The live view has stopped: start it again.",
-  "es": "El seguimiento se ha detenido: vuelve a iniciarlo.",
-  "it": "Il programma si è fermato: riavvialo.",
-  "ru": "Программа остановлена: запустите её снова.",
-  "zh": "程序已停止：请重新启动。"
- },
- "Erreur : {e}": {
-  "en": "Error: {e}",
-  "es": "Error: {e}",
-  "it": "Errore: {e}",
-  "ru": "Ошибка: {e}",
-  "zh": "错误：{e}"
- },
- "Impression terminée": {
-  "en": "Print finished",
-  "es": "Impresión terminada",
-  "it": "Stampa completata",
-  "ru": "Печать завершена",
-  "zh": "打印完成"
- },
- "Impression arrêtée": {
-  "en": "Print stopped",
-  "es": "Impresión detenida",
-  "it": "Stampa interrotta",
-  "ru": "Печать остановлена",
-  "zh": "打印已停止"
- },
- "Impression en pause": {
-  "en": "Print paused",
-  "es": "Impresión en pausa",
-  "it": "Stampa in pausa",
-  "ru": "Печать на паузе",
-  "zh": "打印已暂停"
- },
- "Erreur de l'imprimante": {
-  "en": "Printer error",
-  "es": "Error de la impresora",
-  "it": "Errore della stampante",
-  "ru": "Ошибка принтера",
-  "zh": "打印机错误"
- },
- "cette adresse n'est plus celle de l'imprimante": {
-  "en": "this address no longer belongs to the printer",
-  "es": "esta dirección ya no es la de la impresora",
-  "it": "questo indirizzo non è più quello della stampante",
-  "ru": "этот адрес больше не принадлежит принтеру",
-  "zh": "该地址已不属于此打印机"
- },
- "connexion fermée par l'imprimante": {
-  "en": "connection closed by the printer",
-  "es": "conexión cerrada por la impresora",
-  "it": "connessione chiusa dalla stampante",
-  "ru": "принтер закрыл соединение",
-  "zh": "打印机关闭了连接"
- },
- "code d'accès refusé (relance avec --config)": {
-  "en": "access code refused (run again with --config)",
-  "es": "código de acceso rechazado (vuelve a iniciar con --config)",
-  "it": "codice di accesso rifiutato (riavvia con --config)",
-  "ru": "код доступа отклонён (запустите с --config)",
-  "zh": "访问码被拒绝（请使用 --config 重新启动）"
- },
- "L'imprimante ne répond pas. Si elle est allumée, ferme les fenêtres Bambu Studio en trop : elle n'accepte que quelques connexions.": {
-  "en": "The printer is not answering. If it is on, close any extra Bambu Studio windows: it only accepts a few connections.",
-  "es": "La impresora no responde. Si está encendida, cierra las ventanas de Bambu Studio que sobren: solo acepta unas pocas conexiones.",
-  "it": "La stampante non risponde. Se è accesa, chiudi le finestre di Bambu Studio in più: accetta solo poche connessioni.",
-  "ru": "Принтер не отвечает. Если он включён, закройте лишние окна Bambu Studio: он принимает лишь несколько подключений.",
-  "zh": "打印机没有响应。如果它已开机，请关闭多余的 Bambu Studio 窗口：它只接受少量连接。"
- },
- "Imprimante injoignable : {e}": {
-  "en": "Printer unreachable: {e}",
-  "es": "No se puede contactar con la impresora: {e}",
-  "it": "Stampante irraggiungibile: {e}",
-  "ru": "Принтер недоступен: {e}",
-  "zh": "无法连接打印机：{e}"
- },
- "Imprimante introuvable sur le réseau, la recherche continue…": {
-  "en": "Printer not found on the network, still searching…",
-  "es": "Impresora no encontrada en la red, la búsqueda continúa…",
-  "it": "Stampante non trovata in rete, la ricerca continua…",
-  "ru": "Принтер не найден в сети, поиск продолжается…",
-  "zh": "网络上未找到打印机，继续搜索…"
- },
- "Aucun G-code trouvé : tranche un modèle dans Bambu Studio.": {
-  "en": "No G-code found: slice a model in Bambu Studio.",
-  "es": "No se ha encontrado G-code: lamina un modelo en Bambu Studio.",
-  "it": "Nessun G-code trovato: esegui lo slicing di un modello in Bambu Studio.",
-  "ru": "G-code не найден: нарежьте модель в Bambu Studio.",
-  "zh": "未找到 G-code：请在 Bambu Studio 中切片一个模型。"
- },
- "Recherche de l'imprimante sur le réseau…": {
-  "en": "Looking for the printer on the network…",
-  "es": "Buscando la impresora en la red…",
-  "it": "Ricerca della stampante in rete…",
-  "ru": "Поиск принтера в сети…",
-  "zh": "正在网络上查找打印机…"
- },
- "Quelle imprimante ? Numéro : ": {
-  "en": "Which printer? Number: ",
-  "es": "¿Qué impresora? Número: ",
-  "it": "Quale stampante? Numero: ",
-  "ru": "Какой принтер? Номер: ",
-  "zh": "选择哪台打印机？编号："
- },
- "Imprimante trouvée : {ip}": {
-  "en": "Printer found: {ip}",
-  "es": "Impresora encontrada: {ip}",
-  "it": "Stampante trovata: {ip}",
-  "ru": "Принтер найден: {ip}",
-  "zh": "已找到打印机：{ip}"
- },
- "Imprimante introuvable. Vérifie qu'elle est allumée et sur le même réseau que cet ordinateur, ou relance avec --ip suivi de son adresse.": {
-  "en": "Printer not found. Check that it is on and on the same network as this computer, or run again with --ip followed by its address.",
-  "es": "Impresora no encontrada. Comprueba que está encendida y en la misma red que este ordenador, o vuelve a iniciar con --ip seguido de su dirección.",
-  "it": "Stampante non trovata. Controlla che sia accesa e sulla stessa rete di questo computer, oppure riavvia con --ip seguito dal suo indirizzo.",
-  "ru": "Принтер не найден. Проверьте, что он включён и находится в одной сети с этим компьютером, или запустите с --ip и его адресом.",
-  "zh": "未找到打印机。请确认它已开机并与本电脑在同一网络，或使用 --ip 加上其地址重新启动。"
- },
- "Code d'accès (écran de l'imprimante, réglages réseau ; masqué) : ": {
-  "en": "Access code (printer screen, network settings; hidden): ",
-  "es": "Código de acceso (pantalla de la impresora, ajustes de red; oculto): ",
-  "it": "Codice di accesso (schermo della stampante, impostazioni di rete; nascosto): ",
-  "ru": "Код доступа (экран принтера, настройки сети; скрыт): ",
-  "zh": "访问码（打印机屏幕的网络设置中；输入不显示）："
- },
- "Le suivi tourne déjà, la page s'ouvre.": {
-  "en": "Already running, opening the page.",
-  "es": "Ya está en marcha, se abre la página.",
-  "it": "È già in esecuzione, si apre la pagina.",
-  "ru": "Уже запущено, открывается страница.",
-  "zh": "程序已在运行，正在打开页面。"
- },
- "Suivi ouvert sur {url} (Ctrl+C pour arrêter)": {
-  "en": "Live view open at {url} (Ctrl+C to stop)",
-  "es": "Seguimiento abierto en {url} (Ctrl+C para detener)",
-  "it": "Vista aperta su {url} (Ctrl+C per fermare)",
-  "ru": "Открыто по адресу {url} (Ctrl+C для остановки)",
-  "zh": "已在 {url} 打开（按 Ctrl+C 停止）"
- }
+"Suivi d'impression": {"en": "Print live view", "es": "Seguimiento de impresión", "it": "Stampa in diretta", "ru": "Печать в реальном времени", "zh": "打印实时视图"},
+"Informations d'impression": {"en": "Print information", "es": "Información de impresión", "it": "Informazioni di stampa", "ru": "Сведения о печати", "zh": "打印信息"},
+"Connexion…": {"en": "Connecting…", "es": "Conectando…", "it": "Connessione…", "ru": "Подключение…", "zh": "正在连接…"},
+"L'ordinateur reste éveillé": {"en": "Computer kept awake", "es": "El ordenador sigue activo", "it": "Il computer resta attivo", "ru": "Компьютер не уснёт", "zh": "电脑保持唤醒"},
+"Commandes de l'imprimante": {"en": "Printer controls", "es": "Controles de la impresora", "it": "Comandi della stampante", "ru": "Управление принтером", "zh": "打印机控制"},
+"Lumière": {"en": "Light", "es": "Luz", "it": "Luce", "ru": "Свет", "zh": "灯光"},
+"Couche": {"en": "Layer", "es": "Capa", "it": "Strato", "ru": "Слой", "zh": "层"},
+"Temps restant": {"en": "Time left", "es": "Tiempo restante", "it": "Tempo rimasto", "ru": "Осталось", "zh": "剩余时间"},
+"Fin prévue": {"en": "Ends at", "es": "Fin previsto", "it": "Fine prevista", "ru": "Окончание", "zh": "预计完成"},
+"Buse": {"en": "Nozzle", "es": "Boquilla", "it": "Ugello", "ru": "Сопло", "zh": "喷嘴"},
+"Plateau": {"en": "Bed", "es": "Cama", "it": "Piatto", "ru": "Стол", "zh": "热床"},
+"Action": {"en": "Action", "es": "Acción", "it": "Azione", "ru": "Действие", "zh": "动作"},
+"Tête, estimée": {"en": "Head, estimated", "es": "Cabezal, estimado", "it": "Testina, stimata", "ru": "Голова, оценка", "zh": "打印头（估算）"},
+"Affichage": {"en": "Display", "es": "Visualización", "it": "Visualizzazione", "ru": "Отображение", "zh": "显示"},
+"Vue": {"en": "View", "es": "Vista", "it": "Vista", "ru": "Вид", "zh": "视图"},
+"Caméra virtuelle": {"en": "Virtual camera", "es": "Cámara virtual", "it": "Camera virtuale", "ru": "Виртуальная камера", "zh": "虚拟摄像头"},
+"Types de lignes": {"en": "Line types", "es": "Tipos de línea", "it": "Tipi di linea", "ru": "Типы линий", "zh": "线条类型"},
+"Afficher l'imprimante": {"en": "Show the printer", "es": "Mostrar la impresora", "it": "Mostra la stampante", "ru": "Показать принтер", "zh": "显示打印机"},
+"Masquer les supports": {"en": "Hide supports", "es": "Ocultar soportes", "it": "Nascondi supporti", "ru": "Скрыть поддержки", "zh": "隐藏支撑"},
+"Supports en surbrillance": {"en": "Highlight supports", "es": "Resaltar soportes", "it": "Evidenzia supporti", "ru": "Выделить поддержки", "zh": "高亮支撑"},
+"Couleur du plateau": {"en": "Plate colour", "es": "Color de la placa", "it": "Colore del piatto", "ru": "Цвет пластины", "zh": "打印板颜色"},
+"Avance de la tête": {"en": "Head offset", "es": "Adelanto del cabezal", "it": "Anticipo testina", "ru": "Опережение головы", "zh": "打印头提前量"},
+"G-code affiché": {"en": "Displayed G-code", "es": "G-code mostrado", "it": "G-code mostrato", "ru": "Показанный G-code", "zh": "显示的 G-code"},
+"Historique des impressions": {"en": "Print history", "es": "Historial de impresiones", "it": "Cronologia stampe", "ru": "История печати", "zh": "打印历史"},
+"Fermer": {"en": "Close", "es": "Cerrar", "it": "Chiudi", "ru": "Закрыть", "zh": "关闭"},
+"Couche affichée": {"en": "Displayed layer", "es": "Capa mostrada", "it": "Strato mostrato", "ru": "Показанный слой", "zh": "显示的层"},
+"Heure": {"en": "Time", "es": "Hora", "it": "Ora", "ru": "Время", "zh": "时间"},
+"Heure affichée": {"en": "Displayed time", "es": "Hora mostrada", "it": "Ora mostrata", "ru": "Показанное время", "zh": "显示的时间"},
+"Pièce complète": {"en": "Full part", "es": "Pieza completa", "it": "Pezzo completo", "ru": "Вся деталь", "zh": "完整模型"},
+"Direct": {"en": "Live", "es": "En directo", "it": "Diretta", "ru": "Сейчас", "zh": "实时"},
+"Plein écran": {"en": "Full screen", "es": "Pantalla completa", "it": "Schermo intero", "ru": "Во весь экран", "zh": "全屏"},
+"Caméra de l'imprimante": {"en": "Printer camera", "es": "Cámara de la impresora", "it": "Camera della stampante", "ru": "Камера принтера", "zh": "打印机摄像头"},
+"Masquer": {"en": "Hide", "es": "Ocultar", "it": "Nascondi", "ru": "Скрыть", "zh": "隐藏"},
+"Masquer la caméra réelle": {"en": "Hide the real camera", "es": "Ocultar la cámara real", "it": "Nascondi la camera reale", "ru": "Скрыть реальную камеру", "zh": "隐藏真实摄像头"},
+"Afficher la caméra réelle": {"en": "Show the real camera", "es": "Mostrar la cámara real", "it": "Mostra la camera reale", "ru": "Показать реальную камеру", "zh": "显示真实摄像头"},
+"Caméra indisponible": {"en": "Camera unavailable", "es": "Cámara no disponible", "it": "Camera non disponibile", "ru": "Камера недоступна", "zh": "摄像头不可用"},
+"G-code disparu": {"en": "G-code no longer available", "es": "El G-code ya no está disponible", "it": "G-code non più disponibile", "ru": "G-code больше недоступен", "zh": "G-code 已不可用"},
+"Paroi extérieure": {"en": "Outer wall", "es": "Pared exterior", "it": "Parete esterna", "ru": "Внешняя стенка", "zh": "外墙"},
+"Paroi intérieure": {"en": "Inner wall", "es": "Pared interior", "it": "Parete interna", "ru": "Внутренняя стенка", "zh": "内墙"},
+"Surplomb": {"en": "Overhang", "es": "Voladizo", "it": "Sporgenza", "ru": "Нависание", "zh": "悬垂"},
+"Remplissage": {"en": "Infill", "es": "Relleno", "it": "Riempimento", "ru": "Заполнение", "zh": "填充"},
+"Remplissage plein": {"en": "Solid infill", "es": "Relleno sólido", "it": "Riempimento solido", "ru": "Сплошное заполнение", "zh": "实心填充"},
+"Surface supérieure": {"en": "Top surface", "es": "Superficie superior", "it": "Superficie superiore", "ru": "Верхняя поверхность", "zh": "顶面"},
+"Surface inférieure": {"en": "Bottom surface", "es": "Superficie inferior", "it": "Superficie inferiore", "ru": "Нижняя поверхность", "zh": "底面"},
+"Pont": {"en": "Bridge", "es": "Puente", "it": "Ponte", "ru": "Мост", "zh": "桥接"},
+"Support": {"en": "Support", "es": "Soporte", "it": "Supporto", "ru": "Поддержка", "zh": "支撑"},
+"Interface support": {"en": "Support interface", "es": "Interfaz de soporte", "it": "Interfaccia supporto", "ru": "Связующий слой поддержки", "zh": "支撑面"},
+"Bordure": {"en": "Brim", "es": "Borde", "it": "Brim", "ru": "Кайма", "zh": "裙边"},
+"Tour de purge": {"en": "Prime tower", "es": "Torre de purga", "it": "Torre di spurgo", "ru": "Черновая башня", "zh": "擦料塔"},
+"Autre": {"en": "Other", "es": "Otro", "it": "Altro", "ru": "Прочее", "zh": "其他"},
+"Déplacement": {"en": "Travel", "es": "Desplazamiento", "it": "Spostamento", "ru": "Перемещение", "zh": "空驶"},
+"{h} h {m} min": {"en": "{h} h {m} min", "es": "{h} h {m} min", "it": "{h} h {m} min", "ru": "{h} ч {m} мин", "zh": "{h} 小时 {m} 分"},
+"{m} min": {"en": "{m} min", "es": "{m} min", "it": "{m} min", "ru": "{m} мин", "zh": "{m} 分钟"},
+"Après": {"en": "After", "es": "Después de", "it": "Dopo", "ru": "Через", "zh": "经过"},
+"Faite vers": {"en": "Done around", "es": "Hecha hacia las", "it": "Fatto verso le", "ru": "Готов около", "zh": "约完成于"},
+"Prévue vers": {"en": "Expected around", "es": "Prevista hacia las", "it": "Previsto verso le", "ru": "Ожидается около", "zh": "预计约"},
+"Impressions : {n} · terminées : {f} · filament : environ {g} g": {"en": "Prints: {n} · finished: {f} · filament: about {g} g", "es": "Impresiones: {n} · terminadas: {f} · filamento: unos {g} g", "it": "Stampe: {n} · completate: {f} · filamento: circa {g} g", "ru": "Печатей: {n} · завершено: {f} · филамент: около {g} г", "zh": "打印：{n} · 已完成：{f} · 耗材：约 {g} 克"},
+"Rien pour l'instant : l'impression en cours s'ajoutera ici quand elle sera finie.": {"en": "Nothing yet: the current print will appear here once it is finished.", "es": "Nada por ahora: la impresión en curso aparecerá aquí cuando termine.", "it": "Ancora niente: la stampa in corso apparirà qui una volta finita.", "ru": "Пока пусто: текущая печать появится здесь после завершения.", "zh": "暂无记录：当前打印完成后会显示在这里。"},
+"Impression": {"en": "Print", "es": "Impresión", "it": "Stampa", "ru": "Печать", "zh": "打印"},
+"Date": {"en": "Date", "es": "Fecha", "it": "Data", "ru": "Дата", "zh": "日期"},
+"Durée": {"en": "Duration", "es": "Duración", "it": "Durata", "ru": "Длительность", "zh": "时长"},
+"Filament": {"en": "Filament", "es": "Filamento", "it": "Filamento", "ru": "Филамент", "zh": "耗材"},
+"Résultat": {"en": "Result", "es": "Resultado", "it": "Risultato", "ru": "Результат", "zh": "结果"},
+"Sans nom": {"en": "Untitled", "es": "Sin nombre", "it": "Senza nome", "ru": "Без названия", "zh": "未命名"},
+"Terminée": {"en": "Finished", "es": "Terminada", "it": "Completata", "ru": "Завершена", "zh": "已完成"},
+"Arrêtée": {"en": "Stopped", "es": "Detenida", "it": "Interrotta", "ru": "Остановлена", "zh": "已停止"},
+"Fin non vue": {"en": "End not seen", "es": "Fin no visto", "it": "Fine non vista", "ru": "Конец не замечен", "zh": "未记录到结束"},
+"Impression en cours": {"en": "Printing", "es": "Imprimiendo", "it": "Stampa in corso", "ru": "Идёт печать", "zh": "正在打印"},
+"En pause": {"en": "Paused", "es": "En pausa", "it": "In pausa", "ru": "На паузе", "zh": "已暂停"},
+"Préparation": {"en": "Preparing", "es": "Preparando", "it": "Preparazione", "ru": "Подготовка", "zh": "准备中"},
+"Au repos": {"en": "Idle", "es": "En reposo", "it": "Inattiva", "ru": "Ожидание", "zh": "空闲"},
+"Envoi…": {"en": "Sending…", "es": "Enviando…", "it": "Invio…", "ru": "Отправка…", "zh": "正在发送…"},
+"Commande non envoyée : l'imprimante n'est pas prête.": {"en": "Command not sent: the printer is not ready.", "es": "Orden no enviada: la impresora no está lista.", "it": "Comando non inviato: la stampante non è pronta.", "ru": "Команда не отправлена: принтер не готов.", "zh": "命令未发送：打印机未就绪。"},
+"Aucune impression": {"en": "No print", "es": "Ninguna impresión", "it": "Nessuna stampa", "ru": "Нет печати", "zh": "没有打印任务"},
+"Pas de G-code correspondant : ouvre et tranche le projet dans Bambu Studio, ou choisis-le en bas de cette colonne.": {"en": "No matching G-code: open and slice the project in Bambu Studio, or pick it at the bottom of this column.", "es": "No hay G-code que coincida: abre y lamina el proyecto en Bambu Studio, o elígelo al final de esta columna.", "it": "Nessun G-code corrispondente: apri ed esegui lo slicing del progetto in Bambu Studio, oppure sceglilo in fondo a questa colonna.", "ru": "Подходящий G-code не найден: откройте и нарежьте проект в Bambu Studio или выберите файл внизу этой колонки.", "zh": "没有匹配的 G-code：请在 Bambu Studio 中打开并切片该项目，或在本栏底部选择。"},
+"L'imprimante n'a pas réagi. Vérifie sur son écran.": {"en": "The printer did not react. Check its screen.", "es": "La impresora no ha reaccionado. Compruébalo en su pantalla.", "it": "La stampante non ha reagito. Controlla il suo schermo.", "ru": "Принтер не отреагировал. Проверьте его экран.", "zh": "打印机没有响应，请查看其屏幕。"},
+"Couche {n} / {total}": {"en": "Layer {n} / {total}", "es": "Capa {n} / {total}", "it": "Strato {n} / {total}", "ru": "Слой {n} / {total}", "zh": "第 {n} / {total} 层"},
+"Reste {duree}": {"en": "{duree} left", "es": "Quedan {duree}", "it": "Restano {duree}", "ru": "Ещё {duree}", "zh": "剩余 {duree}"},
+"Choix automatique": {"en": "Automatic choice", "es": "Elección automática", "it": "Scelta automatica", "ru": "Автоматический выбор", "zh": "自动选择"},
+"Plateau {n}": {"en": "Plate {n}", "es": "Placa {n}", "it": "Piatto {n}", "ru": "Пластина {n}", "zh": "打印板 {n}"},
+"Tranchage": {"en": "Slice", "es": "Laminado", "it": "Slicing", "ru": "Нарезка", "zh": "切片"},
+"{n} couches": {"en": "{n} layers", "es": "{n} capas", "it": "{n} strati", "ru": "слоёв: {n}", "zh": "{n} 层"},
+"Le suivi est arrêté : relance-le.": {"en": "The live view has stopped: start it again.", "es": "El seguimiento se ha detenido: vuelve a iniciarlo.", "it": "Il programma si è fermato: riavvialo.", "ru": "Программа остановлена: запустите её снова.", "zh": "程序已停止：请重新启动。"},
+"Erreur : {e}": {"en": "Error: {e}", "es": "Error: {e}", "it": "Errore: {e}", "ru": "Ошибка: {e}", "zh": "错误：{e}"},
+"Impression terminée": {"en": "Print finished", "es": "Impresión terminada", "it": "Stampa completata", "ru": "Печать завершена", "zh": "打印完成"},
+"Impression arrêtée": {"en": "Print stopped", "es": "Impresión detenida", "it": "Stampa interrotta", "ru": "Печать остановлена", "zh": "打印已停止"},
+"Impression en pause": {"en": "Print paused", "es": "Impresión en pausa", "it": "Stampa in pausa", "ru": "Печать на паузе", "zh": "打印已暂停"},
+"Erreur de l'imprimante": {"en": "Printer error", "es": "Error de la impresora", "it": "Errore della stampante", "ru": "Ошибка принтера", "zh": "打印机错误"},
+"cette adresse n'est plus celle de l'imprimante": {"en": "this address no longer belongs to the printer", "es": "esta dirección ya no es la de la impresora", "it": "questo indirizzo non è più quello della stampante", "ru": "этот адрес больше не принадлежит принтеру", "zh": "该地址已不属于此打印机"},
+"connexion fermée par l'imprimante": {"en": "connection closed by the printer", "es": "conexión cerrada por la impresora", "it": "connessione chiusa dalla stampante", "ru": "принтер закрыл соединение", "zh": "打印机关闭了连接"},
+"code d'accès refusé (relance avec --config)": {"en": "access code refused (run again with --config)", "es": "código de acceso rechazado (vuelve a iniciar con --config)", "it": "codice di accesso rifiutato (riavvia con --config)", "ru": "код доступа отклонён (запустите с --config)", "zh": "访问码被拒绝（请使用 --config 重新启动）"},
+"L'imprimante ne répond pas. Si elle est allumée, ferme les fenêtres Bambu Studio en trop : elle n'accepte que quelques connexions.": {"en": "The printer is not answering. If it is on, close any extra Bambu Studio windows: it only accepts a few connections.", "es": "La impresora no responde. Si está encendida, cierra las ventanas de Bambu Studio que sobren: solo acepta unas pocas conexiones.", "it": "La stampante non risponde. Se è accesa, chiudi le finestre di Bambu Studio in più: accetta solo poche connessioni.", "ru": "Принтер не отвечает. Если он включён, закройте лишние окна Bambu Studio: он принимает лишь несколько подключений.", "zh": "打印机没有响应。如果它已开机，请关闭多余的 Bambu Studio 窗口：它只接受少量连接。"},
+"Imprimante injoignable : {e}": {"en": "Printer unreachable: {e}", "es": "No se puede contactar con la impresora: {e}", "it": "Stampante irraggiungibile: {e}", "ru": "Принтер недоступен: {e}", "zh": "无法连接打印机：{e}"},
+"Imprimante introuvable sur le réseau, la recherche continue…": {"en": "Printer not found on the network, still searching…", "es": "Impresora no encontrada en la red, la búsqueda continúa…", "it": "Stampante non trovata in rete, la ricerca continua…", "ru": "Принтер не найден в сети, поиск продолжается…", "zh": "网络上未找到打印机，继续搜索…"},
+"Aucun G-code trouvé : tranche un modèle dans Bambu Studio.": {"en": "No G-code found: slice a model in Bambu Studio.", "es": "No se ha encontrado G-code: lamina un modelo en Bambu Studio.", "it": "Nessun G-code trovato: esegui lo slicing di un modello in Bambu Studio.", "ru": "G-code не найден: нарежьте модель в Bambu Studio.", "zh": "未找到 G-code：请在 Bambu Studio 中切片一个模型。"},
+"Recherche de l'imprimante sur le réseau…": {"en": "Looking for the printer on the network…", "es": "Buscando la impresora en la red…", "it": "Ricerca della stampante in rete…", "ru": "Поиск принтера в сети…", "zh": "正在网络上查找打印机…"},
+"Quelle imprimante ? Numéro : ": {"en": "Which printer? Number: ", "es": "¿Qué impresora? Número: ", "it": "Quale stampante? Numero: ", "ru": "Какой принтер? Номер: ", "zh": "选择哪台打印机？编号："},
+"Imprimante trouvée : {ip}": {"en": "Printer found: {ip}", "es": "Impresora encontrada: {ip}", "it": "Stampante trovata: {ip}", "ru": "Принтер найден: {ip}", "zh": "已找到打印机：{ip}"},
+"Imprimante introuvable. Vérifie qu'elle est allumée et sur le même réseau que cet ordinateur, ou relance avec --ip suivi de son adresse.": {"en": "Printer not found. Check that it is on and on the same network as this computer, or run again with --ip followed by its address.", "es": "Impresora no encontrada. Comprueba que está encendida y en la misma red que este ordenador, o vuelve a iniciar con --ip seguido de su dirección.", "it": "Stampante non trovata. Controlla che sia accesa e sulla stessa rete di questo computer, oppure riavvia con --ip seguito dal suo indirizzo.", "ru": "Принтер не найден. Проверьте, что он включён и находится в одной сети с этим компьютером, или запустите с --ip и его адресом.", "zh": "未找到打印机。请确认它已开机并与本电脑在同一网络，或使用 --ip 加上其地址重新启动。"},
+"Code d'accès (écran de l'imprimante, réglages réseau ; masqué) : ": {"en": "Access code (printer screen, network settings; hidden): ", "es": "Código de acceso (pantalla de la impresora, ajustes de red; oculto): ", "it": "Codice di accesso (schermo della stampante, impostazioni di rete; nascosto): ", "ru": "Код доступа (экран принтера, настройки сети; скрыт): ", "zh": "访问码（打印机屏幕的网络设置中；输入不显示）："},
+"Le suivi tourne déjà, la page s'ouvre.": {"en": "Already running, opening the page.", "es": "Ya está en marcha, se abre la página.", "it": "È già in esecuzione, si apre la pagina.", "ru": "Уже запущено, открывается страница.", "zh": "程序已在运行，正在打开页面。"},
+"Suivi ouvert sur {url} (Ctrl+C pour arrêter)": {"en": "Live view open at {url} (Ctrl+C to stop)", "es": "Seguimiento abierto en {url} (Ctrl+C para detener)", "it": "Vista aperta su {url} (Ctrl+C per fermare)", "ru": "Открыто по адресу {url} (Ctrl+C для остановки)", "zh": "已在 {url} 打开（按 Ctrl+C 停止）"}
 }
