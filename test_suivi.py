@@ -87,8 +87,11 @@ with tempfile.TemporaryDirectory() as d:
         l = socket.create_server(("127.0.0.1", 0))
         ports[port] = l.getsockname()[1]
         def serveur():
-            with ctx.wrap_socket(l.accept()[0], server_side=True) as c:
-                role(c)
+            try:
+                with ctx.wrap_socket(l.accept()[0], server_side=True) as c:
+                    role(c)
+            except OSError:  # le client a raccroché
+                pass
         threading.Thread(target=serveur, daemon=True).start()
     s.socket.create_connection = lambda a, t=None: vrai((a[0], ports[a[1]]), t)
 
@@ -106,8 +109,8 @@ with tempfile.TemporaryDirectory() as d:
         while s.etat.get("layer_num") != 5:
             time.sleep(.05)
         s.etat["gcode_state"] = "RUNNING"
-        web = s.ThreadingHTTPServer(("127.0.0.1", 0), s.Page)
-        s.PORT = web.server_port
+        web = s.Serveur(("127.0.0.1", 0), s.Page)
+        s.PORT = web.server_address[1]
         threading.Thread(target=web.serve_forever, daemon=True).start()
         def poster(nom, origine):
             h = http.client.HTTPConnection("localhost", s.PORT)

@@ -8,7 +8,7 @@
 
 La seule commande envoyée à l'imprimante est celle de sa lumière, sur un clic dans la page.
 """
-import concurrent.futures, ctypes, getpass, glob, json, locale, os, queue, re, signal, socket, ssl, struct, subprocess, sys, tempfile, threading, time, webbrowser
+import concurrent.futures, ctypes, getpass, glob, json, locale, os, queue, re, signal, socket, socketserver, ssl, struct, subprocess, sys, tempfile, threading, time, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote
 from urllib.request import urlopen
@@ -394,8 +394,6 @@ def suivre():
 
 def demo():
     f = lister()
-    if not f:
-        sys.exit(tr("Aucun G-code trouvé : tranche un modèle dans Bambu Studio."))
     with open(f[0]["id"], encoding="utf-8", errors="replace") as g:
         reperes = re.findall(r"^M73 (?:P(\d+) R(\d+)|L(\d+))", g.read(), re.M)
     # accéléré 30 fois : une minute d'impression en 2 s
@@ -519,6 +517,11 @@ def config():
     return {"ip": ip, "serie": serie, "code": code}
 
 
+class Serveur(ThreadingHTTPServer):
+    # HTTPServer cherche le nom de l'ordinateur sur le réseau, ce qui peut bloquer 30 s sur Mac
+    server_bind = socketserver.TCPServer.server_bind
+
+
 def deja_lance():
     try:
         with urlopen(f"http://127.0.0.1:{PORT}/etat", timeout=3) as r:
@@ -536,11 +539,13 @@ if __name__ == "__main__":
         sys.exit()
     if "--demo" in sys.argv:
         cible = demo
+        if not lister():
+            sys.exit(tr("Aucun G-code trouvé : tranche un modèle dans Bambu Studio."))
     else:
         cible = suivre
         imprimante.update(config())
         threading.Thread(target=eveil, daemon=True).start()
-    serveur = ThreadingHTTPServer(("127.0.0.1", PORT), Page)
+    serveur = Serveur(("127.0.0.1", PORT), Page)
     threading.Thread(target=cible, daemon=True).start()
     print(tr("Suivi ouvert sur {url} (Ctrl+C pour arrêter)", url=f"http://localhost:{PORT}"), flush=True)
     if "--sans-navigateur" not in sys.argv:
