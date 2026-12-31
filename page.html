@@ -42,6 +42,11 @@
   .rail.situe::after { /* où en est vraiment l'impression ; 8px = demi-poignée */
     content: ''; position: absolute; left: 50%; bottom: calc(8px + var(--ici) * (100% - 16px)); width: 8px; height: 8px;
     transform: translate(-50%, 50%); border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #e8590c; pointer-events: none; }
+  .rail i { /* pause programmée */
+    position: absolute; left: 50%; bottom: calc(8px + var(--la) * (100% - 16px)); width: 26px; height: 3px;
+    transform: translate(-50%, 50%); border-radius: 2px; background: #ffd43b; pointer-events: none; }
+  #pauses > div { display: grid; gap: 4px; }
+  #pauses button { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border-left: 3px solid #ffd43b; background: #ffffff0f; font-variant-numeric: tabular-nums; }
   #curseurs input { writing-mode: vertical-lr; direction: rtl; accent-color: #00ae42; }
   #curseurs #horloge { accent-color: #4aa3ff; }
   button { font: inherit; max-width: 100%; border: 0; border-radius: 6px; padding: 6px 8px; background: #555b65; color: #fff; cursor: pointer; }
@@ -94,6 +99,7 @@
     <div><dt>Temps restant</dt><dd id="c-reste">–</dd></div>
     <div><dt>Fin prévue</dt><dd id="c-fin">–</dd></div>
   </dl>
+  <section id="pauses" hidden><h2>Pauses programmées</h2><div></div></section>
   <dl>
     <div><dt>Buse</dt><dd id="c-buse">–</dd></div>
     <div><dt>Plateau</dt><dd id="c-lit">–</dd></div>
@@ -161,7 +167,7 @@ const AUTRE = ['Autre', [170, 175, 180]]
 // Chaque trait extrudé = 10 flottants : x0 y0 x1 y1 z largeur hauteur couleur couche filament
 function analyser(txt) {
   let buf = new Float32Array(10 * 200000), n = 0
-  const fins = [], zs = [], types = new Map()
+  const fins = [], zs = [], pauses = [], types = new Map()
   const tete = txt.slice(0, 200000)
   const filaments = (/^; filament_colour = (.*)$/m.exec(tete)?.[1] || '#00AE42').split(';')
   let fil = (parseInt(/^; filament: (\d+)/m.exec(tete)?.[1]) || 1) - 1
@@ -182,6 +188,8 @@ function analyser(txt) {
   }
   const zone = /printable_area = .*?(\d+)x(\d+),0x\d+\s*$/m.exec(tete)
   for (const l of txt.split('\n')) {
+    // le repère de Bambu Studio et sa commande se suivent : une seule pause
+    if (couche && /^(; PAUSE_PRINTING|M400 U1\b)/.test(l) && pauses[pauses.length - 1]?.i !== temps.length) pauses.push({ i: temps.length, couche })
     if (l[0] === ';') {
       if (l.startsWith('; CHANGE_LAYER')) { if (couche) fins.push(n / 10); couche++ }
       else if (l.startsWith('; Z_HEIGHT:')) zs[couche - 1] = z = +l.slice(11)
@@ -226,9 +234,10 @@ function analyser(txt) {
   }
   if (couche) fins.push(n / 10)
   caler(temps, reperes)
+  for (const p of pauses) p.t = temps[Math.min(p.i, temps.length - 1)] ?? 0
   const quand = new Float32Array(n / 5) // début et fin de pose de chaque trait
   for (let i = 0; i < temps.length; i++) if (poses[i] > (poses[i - 1] || 0)) quand.set([temps[i - 1] ?? 0, temps[i]], poses[i] * 2 - 2)
-  return { quand, hauteur: +/^; printable_height = ([\d.]+)/m.exec(tete)?.[1] || 256, structure: /^; printer_structure = (\w+)/m.exec(tete)?.[1] || '', imprimante: /^; printer_model = (.*)$/m.exec(tete)?.[1].trim() || '', pts, temps, poses, actions, reperes, filaments, typePlateau: /^; curr_bed_type = (.*)$/m.exec(tete)?.[1] || '', data: buf.subarray(0, n), fins, zs, types, plateau: zone ? [+zone[1], +zone[2]] : [256, 256] }
+  return { pauses, quand, hauteur: +/^; printable_height = ([\d.]+)/m.exec(tete)?.[1] || 256, structure: /^; printer_structure = (\w+)/m.exec(tete)?.[1] || '', imprimante: /^; printer_model = (.*)$/m.exec(tete)?.[1].trim() || '', pts, temps, poses, actions, reperes, filaments, typePlateau: /^; curr_bed_type = (.*)$/m.exec(tete)?.[1] || '', data: buf.subarray(0, n), fins, zs, types, plateau: zone ? [+zone[1], +zone[2]] : [256, 256] }
 }
 
 // Le temps distance/vitesse ignore les accélérations : on l'étire pour que chaque
@@ -859,6 +868,9 @@ function heure() { // heure du moment affiché : instant choisi, sinon fin de la
     rail.classList.toggle('situe', !!reel && !direct) // en direct, la poignée y est déjà
     if (reel) rail.style.setProperty('--ici', Math.min(1, Math.max(0, (v - c.min) / (c.max - c.min || 1))))
   }
+  const aLHeure = t => new Date(Date.now() + (t - p.t) / p.allure * 1000).toLocaleTimeString(LANGUE, { hour: '2-digit', minute: '2-digit' })
+  modele.pauses.forEach(({ t }, i) => $('pauses').lastElementChild.children[i].lastChild.textContent =
+    reel && t <= reel.t ? tr('passée') : p ? aLHeure(t) : hm(Math.round(t / 60)))
   $('horloge').value = direct && p ? p.t : T
   const b = document.createElement('b'), d = p && new Date(Date.now() + (T - p.t) / p.allure * 1000)
   b.textContent = p ? d.toLocaleTimeString(LANGUE, { hour: '2-digit', minute: '2-digit' }) : hm(Math.round(T / 60))
@@ -941,6 +953,24 @@ function cadrer() {
   }
 }
 
+function montrerPauses() { // un trait sur chaque jauge, et la liste à gauche
+  const { pauses } = modele
+  for (const [id, v] of [['curseur', p => p.couche], ['horloge', p => p.t]]) {
+    const c = $(id)
+    c.parentNode.replaceChildren(c, ...pauses.map(p => {
+      const i = document.createElement('i')
+      i.style.setProperty('--la', (v(p) - c.min) / (c.max - c.min || 1)); return i
+    }))
+  }
+  $('pauses').hidden = !pauses.length
+  $('pauses').lastElementChild.replaceChildren(...pauses.map(p => {
+    const b = document.createElement('button'), quand = document.createElement('span')
+    b.append(tr('Couche {n}', { n: p.couche }), quand)
+    b.onclick = () => { suivre(false); afficher(p.couche, p.t) }
+    return b
+  }))
+}
+
 async function charger(f) {
   const rep = await fetch('/gcode/' + f.id)
   if (!rep.ok) throw Error(tr('G-code disparu'))
@@ -967,6 +997,7 @@ async function charger(f) {
     const d = document.createElement('div'), i = document.createElement('i')
     i.style.background = `rgb(${c})`; d.append(i, tr(nom)); return d
   }))
+  montrerPauses()
   charge = f.id + f.date
   afficher(direct ? dernier.layer_num || 1 : 1)
 }

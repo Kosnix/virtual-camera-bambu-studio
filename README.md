@@ -16,6 +16,7 @@ No account, no cloud, nothing to install besides Python: your computer talks dir
 
 - **Virtual camera.** Turn around the part while it prints, in the filament colours you chose. The last few seconds of plastic glow in the opposite colour, then fade.
 - **Two sliders.** One goes layer by layer, the other through time. Both tell you when the print will reach that point. When you move them, an orange dot marks where the print really is.
+- **Scheduled pauses.** The pauses you added in Bambu Studio show as yellow lines on both sliders, and in a list with their expected time. Click one to see the part at that moment.
 - **Your printer, drawn in 3D.** The A1, P, X and H series each have their own shape and movements: on the A1 the plate slides, on the enclosed models it goes down.
 - **Light switch.** Turn the printer's light on and off; the virtual one follows.
 - **Real camera** next to the virtual one, with a full-screen view (A1 and P1 series).

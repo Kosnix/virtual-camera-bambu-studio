@@ -14,6 +14,7 @@ Pas de compte, pas de cloud, rien à installer à part Python : ton ordinateur p
 
 - **Caméra virtuelle.** Tourne autour de la pièce pendant qu'elle s'imprime, dans les couleurs de tes filaments. Les dernières secondes de plastique ressortent dans la couleur opposée, puis s'effacent en douceur.
 - **Deux curseurs.** L'un avance couche par couche, l'autre dans le temps. Les deux t'indiquent à quelle heure l'impression en sera là. Quand tu les déplaces, un point orange marque où en est vraiment l'impression.
+- **Pauses programmées.** Les pauses ajoutées dans Bambu Studio apparaissent en traits jaunes sur les deux curseurs, et dans une liste avec l'heure prévue. Clique sur l'une d'elles pour voir la pièce à ce moment-là.
 - **Ton imprimante dessinée en 3D.** Les séries A1, P, X et H ont chacune leur forme et leurs mouvements : sur l'A1 le plateau coulisse, sur les modèles fermés il descend.
 - **Lumière.** Allume et éteins celle de l'imprimante, la virtuelle suit.
 - **Vraie caméra** à côté de la virtuelle, avec un plein écran (séries A1 et P1).
