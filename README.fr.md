@@ -117,6 +117,8 @@ Ouvre ensuite `http://` suivi de l'adresse du NAS et de `:8799`.
 - **Docker Desktop (Mac, Windows) :** remplace `network_mode: host` par `ports: ["8799:8799"]` et remplis `PRINTER_IP`.
 - **Il n'y a pas de mot de passe :** tous ceux qui sont sur ton réseau peuvent voir la page et la caméra, et allumer la lumière. N'ouvre pas ce port sur Internet.
 - Il n'y a pas de notifications, et le plateau est une plaque simple.
+- **Sur téléphone :** un doigt tourne la vue, deux doigts zooment et la déplacent. La flèche en haut ouvre les détails et les réglages.
+- **Mettre à jour :** `docker compose pull && docker compose up -d`.
 
 ### Sans installer
 

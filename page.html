@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Suivi d'impression</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 role=%22img%22 aria-label=%22A little 3D printer with a camera for a head%22%3E%3Crect width=%22256%22 height=%22256%22 rx=%2258%22 fill=%22%231fa39a%22/%3E%3Cellipse cx=%22128%22 cy=%22222%22 rx=%2284%22 ry=%227%22 fill=%22%23000%22 opacity=%22.16%22/%3E%3Cg fill=%22%23f4f1ea%22%3E%3Crect x=%2248%22 y=%2238%22 width=%2218%22 height=%22172%22 rx=%229%22/%3E%3Crect x=%22190%22 y=%2238%22 width=%2218%22 height=%22172%22 rx=%229%22/%3E%3Crect x=%2248%22 y=%2234%22 width=%22160%22 height=%2220%22 rx=%2210%22/%3E%3Crect x=%2236%22 y=%22188%22 width=%22184%22 height=%2232%22 rx=%2216%22/%3E%3C/g%3E%3Crect x=%2260%22 y=%2280%22 width=%22136%22 height=%2210%22 rx=%225%22 fill=%22%23cfd6d6%22/%3E%3Cpath d=%22M84 188a44 36 0 0 1 88 0z%22 fill=%22%23f2622e%22/%3E%3Cpath d=%22M88 172h80M97 161h62%22 stroke=%22%23fff%22 stroke-width=%224%22 stroke-linecap=%22round%22 opacity=%22.45%22/%3E%3Cpath d=%22M118 128h20l-7 16h-6z%22 fill=%22%23d9a441%22/%3E%3Crect x=%2286%22 y=%2258%22 width=%2284%22 height=%2272%22 rx=%2220%22 fill=%22%232b2d30%22/%3E%3Crect x=%22106%22 y=%2248%22 width=%2230%22 height=%2216%22 rx=%227%22 fill=%22%232b2d30%22/%3E%3Ccircle cx=%22128%22 cy=%2294%22 r=%2227%22 fill=%22%23f4f1ea%22/%3E%3Ccircle cx=%22128%22 cy=%2294%22 r=%2220%22 fill=%22%2317403d%22/%3E%3Ccircle cx=%22128%22 cy=%2294%22 r=%2210%22 fill=%22%230b1f1e%22/%3E%3Ccircle cx=%22135%22 cy=%2287%22 r=%226%22 fill=%22%23fff%22/%3E%3Ccircle cx=%22121%22 cy=%22101%22 r=%223%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%22158%22 cy=%2270%22 r=%225%22 fill=%22%23f2622e%22/%3E%3Cg stroke=%22%232b2d30%22 stroke-width=%224%22 stroke-linecap=%22round%22 fill=%22none%22%3E%3Cpath d=%22M118 204q10 8 20 0%22/%3E%3C/g%3E%3Ccircle cx=%22106%22 cy=%22203%22 r=%224%22 fill=%22%232b2d30%22/%3E%3Ccircle cx=%22150%22 cy=%22203%22 r=%224%22 fill=%22%232b2d30%22/%3E%3C/svg%3E">
 <style>
@@ -46,7 +47,7 @@
     position: absolute; left: 50%; bottom: calc(8px + var(--la) * (100% - 16px)); width: 26px; height: 3px;
     transform: translate(-50%, 50%); border-radius: 2px; background: #ffd43b; pointer-events: none; }
   #pauses > div { display: grid; gap: 4px; }
-  #pauses button { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border-left: 3px solid #ffd43b; background: #ffffff0f; font-variant-numeric: tabular-nums; }
+  #pauses button { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 10px; border-left: 3px solid #ffd43b; background: #ffffff0f; font-variant-numeric: tabular-nums; }
   #curseurs input { writing-mode: vertical-lr; direction: rtl; accent-color: #00ae42; }
   #curseurs #horloge { accent-color: #4aa3ff; }
   button { font: inherit; max-width: 100%; border: 0; border-radius: 6px; padding: 6px 8px; background: #555b65; color: #fff; cursor: pointer; }
@@ -80,13 +81,60 @@
   #histo td:first-child { overflow-wrap: anywhere; }
   :focus-visible { outline: 2px solid #7fd6a0; outline-offset: 2px; }
   #legende i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+  #plier { display: none; }
+  @media (max-width: 760px) { /* téléphone : l'essentiel en haut, les curseurs en bas, la pièce entre les deux */
+    button, select { min-height: 42px; }
+    select, #avance { font-size: 16px; } /* en dessous, l'iPhone zoome sur la page */
+    input[type=checkbox] { width: 26px; height: 26px; }
+    .reglages > label { min-height: 40px; }
+    #info { inset: 0 0 auto; width: auto; max-height: 100%; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: center; gap: 8px 10px; padding: 10px 12px; border-radius: 0 0 12px 12px; z-index: 5; }
+    #info.ouvert { background: #30343b; }
+    #info > * { grid-column: 1 / -1; }
+    #info > :first-child { grid-column: 1; }
+    #info:not(.ouvert) :is(#nom, #etat) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #etat { margin-top: 2px; }
+    #avancement { display: contents; }
+    #pct { grid-column: 2; grid-row: 1; font-size: 32px; }
+    #pct small { font-size: 16px; }
+    .piste { grid-column: 1 / -1; margin: 0 !important; }
+    #commandes, #retour { grid-column: 1 / -1; margin: 0; }
+    #plier { display: block; position: fixed; top: 10px; right: 12px; width: 44px; height: 44px; padding: 0; font-size: 18px; }
+    #info.ouvert #plier { transform: scaleY(-1); }
+    #info:not(.ouvert) > :is(section, dl:not(#resume)), #info:not(.ouvert) :is(#commandes, #eveil) { display: none; }
+    #resume { grid-template-columns: repeat(3, 1fr); }
+    #resume > div { display: block; padding: 5px 8px; }
+    #resume dt { font-size: 12px; }
+    #resume dd { text-align: left; }
+    #jauge { inset: auto 0 0; width: auto; flex-flow: row wrap; align-items: baseline; gap: 6px 10px; padding: 8px 12px 10px; border-radius: 12px 12px 0 0; }
+    #heure { min-height: 0; margin-left: auto; font-size: 14px; }
+    #heure b { display: inline; margin: 0 4px; }
+    #curseurs { flex: 1 0 100%; flex-direction: column; gap: 0; }
+    #curseurs label { width: auto; gap: 10px; font-size: 13px; display: grid; grid-template-columns: 52px 1fr; }
+    #curseurs input { writing-mode: horizontal-tb; direction: ltr; width: 100%; height: 40px; margin: 0; touch-action: none; }
+    .rail.situe::after { bottom: auto; top: 50%; left: calc(8px + var(--ici) * (100% - 16px)); transform: translate(-50%, -50%); }
+    .rail i { bottom: auto; top: 50%; left: calc(8px + var(--la) * (100% - 16px)); width: 3px; height: 24px; transform: translate(-50%, -50%); }
+    #jauge button { flex: 1; }
+    #camera:not(.grand) { top: calc(var(--haut, 130px) + 8px); right: 8px; max-width: 132px; padding: 6px; font-size: 12px; }
+    #camera:not(.grand) :is(#plein, .lumiere) { display: none; }
+    #camtxt:not(:empty) { display: block; margin-top: 6px; }
+    #histo { padding: 12px; font-size: 12px; }
+  }
+  @media (min-width: 761px) and (max-height: 500px) { /* téléphone couché */
+    #info, #jauge { top: 8px; bottom: 8px; }
+    #info { left: 8px; width: 210px; }
+    #jauge { right: 8px; padding: 6px; gap: 4px; }
+    #hauteur { display: none; }
+    #camera:not(.grand) { top: 8px; right: 142px; max-width: 130px; padding: 6px; font-size: 12px; }
+    #camera:not(.grand) :is(#plein, .lumiere) { display: none; }
+  }
 </style>
 <body>
 <canvas id="vue"></canvas>
 <aside id="info" class="carte" aria-label="Informations d'impression">
   <div><div id="nom">…</div><div id="etat" role="status">Connexion…</div><div id="eveil" hidden>L'ordinateur reste éveillé</div></div>
+  <button id="plier" aria-label="Détails" aria-expanded="false" aria-controls="info">▾</button>
   <div id="detail" role="alert"></div>
-  <div>
+  <div id="avancement">
     <div id="pct">–</div>
     <div class="piste" style="margin-top:10px"><div id="barre"></div></div>
     <div id="commandes" role="group" aria-label="Commandes de l'imprimante">
@@ -94,7 +142,7 @@
     </div>
     <div id="retour" role="status"></div>
   </div>
-  <dl>
+  <dl id="resume">
     <div><dt>Couche</dt><dd id="c-couche">–</dd></div>
     <div><dt>Temps restant</dt><dd id="c-reste">–</dd></div>
     <div><dt>Fin prévue</dt><dd id="c-fin">–</dd></div>
@@ -697,18 +745,26 @@ function viser(couche, machine) { // vise le milieu de la couche affichée, en d
   saut = false; cible = cible.map((v, i) => v + (but[i] - v) * k)
   return k < 1
 }
+let haut = 0 // hauteur du bandeau replié, sur téléphone
+new ResizeObserver(() => {
+  if ($('info').classList.contains('ouvert')) return
+  haut = $('info').offsetHeight; document.documentElement.style.setProperty('--haut', haut + 'px'); dessiner()
+}).observe($('info'))
+function deplier(oui) { $('info').classList.toggle('ouvert', oui); $('plier').setAttribute('aria-expanded', oui); if (!oui) $('info').scrollTop = 0 }
+$('plier').onclick = () => deplier(!$('info').classList.contains('ouvert'))
 let saut = true // premier cadrage immédiat
 if (avecImprimante) cadrerImprimante()
 function matrice() {
-  const a = innerWidth / innerHeight, f = 2.4, n = 5, F = 4000
+  const a = innerWidth / innerHeight, f = 2.4 * Math.min(1, a / .8), n = 5, F = 4000 // écran étroit : on recule pour tout voir
   const [cr, sr, ci, si] = [Math.cos(rot), Math.sin(rot), Math.cos(incl), Math.sin(incl)]
   const X = [cr, sr, 0], Y = [-sr * ci, cr * ci, si], Z = [sr * si, -cr * si, ci] // axes de la caméra
   const dot = v => v[0] * cible[0] + v[1] * cible[1] + v[2] * cible[2]
   const k = -(F + n) / (F - n), q = -2 * F * n / (F - n), tz = -dot(Z) - dist, m = []
   // centre la scène entre le panneau de gauche et la jauge quand la fenêtre est assez large
-  const dx = innerWidth > 1000 ? ($('info').offsetWidth + 16 - $('jauge').offsetWidth - 16) / innerWidth : 0
-  for (let i = 0; i < 3; i++) m.push(X[i] * f / a - Z[i] * dx, Y[i] * f, Z[i] * k, -Z[i])
-  return { m: new Float32Array([...m, -dot(X) * f / a - tz * dx, -dot(Y) * f, tz * k + q, -tz]), oeil: cible.map((v, i) => v + Z[i] * dist) }
+  const dx = innerWidth > 760 ? ($('info').offsetWidth + 16 - $('jauge').offsetWidth - 16) / innerWidth : 0
+  const dy = innerWidth > 760 ? 0 : ($('jauge').offsetHeight - haut) / innerHeight // sur téléphone, entre le haut et les curseurs
+  for (let i = 0; i < 3; i++) m.push(X[i] * f / a - Z[i] * dx, Y[i] * f - Z[i] * dy, Z[i] * k, -Z[i])
+  return { m: new Float32Array([...m, -dot(X) * f / a - tz * dx, -dot(Y) * f - tz * dy, tz * k + q, -tz]), oeil: cible.map((v, i) => v + Z[i] * dist) }
 }
 
 // Deux choses font sauter la tête : les longs déplacements à vide, trop rapides pour l'œil, et les repères, qui
@@ -812,19 +868,29 @@ function dessiner() {
 
 const vue = $('vue')
 vue.oncontextmenu = e => e.preventDefault()
-vue.onpointerdown = e => vue.setPointerCapture(e.pointerId)
-vue.onpointermove = e => {
-  if (!e.buttons) return
-  if (e.buttons === 1 && !e.shiftKey) {
-    rot -= e.movementX * .008; incl = Math.min(1.57, Math.max(0, incl - e.movementY * .008))
+const zoomer = k => dist = Math.min(2200, Math.max(15, dist * k))
+const doigts = new Map() // souris ou doigts posés : position de chacun
+vue.onpointerdown = e => { vue.setPointerCapture(e.pointerId); doigts.set(e.pointerId, [e.clientX, e.clientY]); deplier(false) }
+vue.onpointerup = vue.onpointercancel = e => doigts.delete(e.pointerId)
+vue.onpointermove = e => { // un doigt tourne, deux doigts zooment et déplacent
+  const avant = doigts.get(e.pointerId), ici = [e.clientX, e.clientY]
+  if (!avant) return
+  const deux = doigts.size > 1, mx = (ici[0] - avant[0]) / doigts.size, my = (ici[1] - avant[1]) / doigts.size
+  if (deux) {
+    const autre = [...doigts].find(([id]) => id !== e.pointerId)[1], ecart = p => Math.max(20, Math.hypot(p[0] - autre[0], p[1] - autre[1]))
+    zoomer(ecart(avant) / ecart(ici))
+  }
+  doigts.set(e.pointerId, ici)
+  if (!deux && e.buttons === 1 && !e.shiftKey) {
+    rot -= mx * .008; incl = Math.min(1.57, Math.max(0, incl - my * .008))
   } else {
-    const k = dist / innerHeight * .85, dx = -e.movementX * k, dy = e.movementY * k
+    const k = dist / Math.min(innerHeight, innerWidth / .8) * .85, dx = -mx * k, dy = my * k
     const vx = Math.cos(rot) * dx - Math.sin(rot) * dy, vy = Math.sin(rot) * dx + Math.cos(rot) * dy
     glisse[0] += vx; glisse[1] += vy; cible[0] += vx; cible[1] += vy
   }
   dessiner()
 }
-vue.addEventListener('wheel', e => { e.preventDefault(); dist = Math.min(2200, Math.max(15, dist * Math.exp(e.deltaY * .002))); dessiner() }, { passive: false })
+vue.addEventListener('wheel', e => { e.preventDefault(); zoomer(Math.exp(e.deltaY * .002)); dessiner() }, { passive: false })
 onresize = dessiner
 
 // --- Suivi ---
@@ -853,7 +919,7 @@ $('imprimante').onchange = e => {
 }
 for (const [a, b] of [['sansSupports', 'supportsVifs'], ['supportsVifs', 'sansSupports']])
   $(a).onchange = () => { if ($(a).checked) $(b).checked = false; dessiner() } // l'un ou l'autre
-for (const v of VUES) $(v).onclick = () => choisirVue(v)
+for (const v of VUES) $(v).onclick = () => { deplier(false); choisirVue(v) }
 setInterval(() => { if (direct && mode === 'virtuelle' && modele && dernier.gcode_state === 'RUNNING') dessiner() }, 33)
 let vu = null // instant choisi avec le curseur des heures, sinon null
 let direct = true, charge = null, manuel = null, enCours = false, dernier = {}
@@ -966,7 +1032,7 @@ function montrerPauses() { // un trait sur chaque jauge, et la liste à gauche
   $('pauses').lastElementChild.replaceChildren(...pauses.map(p => {
     const b = document.createElement('button'), quand = document.createElement('span')
     b.append(tr('Couche {n}', { n: p.couche }), quand)
-    b.onclick = () => { suivre(false); afficher(p.couche, p.t) }
+    b.onclick = () => { deplier(false); suivre(false); afficher(p.couche, p.t) }
     return b
   }))
 }
