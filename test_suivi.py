@@ -136,7 +136,7 @@ with tempfile.TemporaryDirectory() as d:
     with zipfile.ZipFile(z, "w") as f:
         f.writestr("Metadata/plate_3.gcode", "; total layer number: 217\n")
     def ftp(c):
-        recus, f = [], c.makefile("rw", newline="")
+        recus, f = [], c.makefile("rw", encoding="utf-8", newline="")
         def dire(t):
             f.write(t + "\r\n")
             f.flush()
