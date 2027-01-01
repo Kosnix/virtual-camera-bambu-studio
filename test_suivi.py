@@ -1,5 +1,5 @@
 """Fausse imprimante locale (MQTT + caméra) : python3 test_suivi.py"""
-import http.client, json, os, re, socket, ssl, struct, subprocess, tempfile, threading, time
+import http.client, io, json, os, re, socket, ssl, struct, subprocess, tempfile, threading, time, zipfile
 import suivi as s
 
 # chaque texte affiché existe dans les six langues, avec les mêmes {valeurs}
@@ -49,7 +49,7 @@ assert s.alerte({"gcode_state": "RUNNING", "print_error": 0}, {"mc_percent": 3})
 # historique : une impression suivie du début à la fin, puis une arrêtée à 40 %, avec relance du suivi entre-temps
 with tempfile.TemporaryDirectory() as d:
     s.DONNEES, s.notifier = d, lambda *a: None
-    s.lister = lambda: [{"id": os.path.join(d, "g"), "couches": 9, "plateau": 1, "date": 1}]
+    lister, s.lister = s.lister, lambda: [{"id": os.path.join(d, "g"), "couches": 9, "plateau": 1, "date": 1}]
     with open(os.path.join(d, "g"), "w") as f:
         f.write("; model printing time: 1h 0m 0s; total estimated time: 1h 10m 5s\n; total filament weight [g] : 10.50,2.50\n")
     assert s.infos_gcode(os.path.join(d, "g")) == (13.0, 4205)
@@ -93,7 +93,7 @@ with tempfile.TemporaryDirectory() as d:
             except OSError:  # le client a raccroché
                 pass
         threading.Thread(target=serveur, daemon=True).start()
-    s.socket.create_connection = lambda a, t=None: vrai((a[0], ports[a[1]]), t)
+    s.socket.create_connection = lambda a, t=None, **_: vrai((a[0], ports[a[1]]), t)
 
     def mqtt(c):
         t, corps = s.lire_paquet(c)
@@ -130,6 +130,41 @@ with tempfile.TemporaryDirectory() as d:
         pass
     assert s.etat["layer_num"] == 5 and s.etat["total_layer_num"] == 10, s.etat
     assert vus[:4] == [403, 403, 409, 200] and vus[4] == s.commande("lumiere-on"), vus
+
+    # G-code effacé par Bambu Studio : repris sur l'imprimante (faux serveur FTPS)
+    z = io.BytesIO()
+    with zipfile.ZipFile(z, "w") as f:
+        f.writestr("Metadata/plate_3.gcode", "; total layer number: 217\n")
+    def ftp(c):
+        recus, f = [], c.makefile("rw", newline="")
+        def dire(t):
+            f.write(t + "\r\n")
+            f.flush()
+        dire("220 ok")
+        for l in f:
+            cmd, _, arg = l.strip().partition(" ")
+            if cmd == "PASV":
+                attente = []
+                ecoute("data", lambda d: d.sendall(attente[0]))
+                p = ports["data"]
+                ports[p] = p
+                dire("227 (127,0,0,1,%d,%d)" % divmod(p, 256))
+            elif cmd in ("NLST", "RETR"):
+                attente.append("autre.3mf\r\npièce.3mf\r\n".encode() if cmd == "NLST" else z.getvalue())
+                assert cmd == "NLST" or arg == "/cache/pièce.3mf", arg
+                dire("150 ok")
+                dire("226 ok")
+            elif cmd == "QUIT":
+                return dire("221 ok")
+            else:
+                dire({"USER": "331 ok", "PASS": "230 ok"}.get(cmd, "200 ok"))
+    ecoute(990, ftp)
+    s.imprimante.update(ip="127.0.0.1", serie="SERIE1", code="secret")
+    s.DONNEES, s.TRANCHES = os.path.join(d, "donnees"), d
+    s.lister = lister
+    s.etat.update(subtask_name="pièce", total_layer_num=217)
+    assert s.choisir(s.lister(), s.etat) is None and s.telecharger()
+    assert os.path.basename(s.choisir(s.lister(), s.etat)) == "plate_3.gcode"
 
     def cam(c):
         assert s.lire(c, 80)[16:] == struct.pack("32s32s", b"bblp", b"secret")

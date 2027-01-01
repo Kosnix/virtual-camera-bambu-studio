@@ -8,7 +8,7 @@
 
 La seule commande envoyée à l'imprimante est celle de sa lumière, sur un clic dans la page.
 """
-import concurrent.futures, ctypes, getpass, glob, json, locale, os, queue, re, signal, socket, socketserver, ssl, struct, subprocess, sys, tempfile, threading, time, webbrowser
+import concurrent.futures, ctypes, ftplib, getpass, glob, io, json, locale, os, queue, re, signal, socket, socketserver, ssl, struct, subprocess, sys, tempfile, threading, time, webbrowser, zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote
 from urllib.request import urlopen
@@ -199,10 +199,14 @@ def total_couches(chemin, mtime):
         _totaux[chemin, mtime] = int(m[1]) if m else 0
     return _totaux[chemin, mtime]
 
+def copies():
+    """G-code récupéré sur l'imprimante par « recuperer »."""
+    return glob.glob(os.path.join(DONNEES, "plate_*.gcode"))
+
 def lister():
     base = os.path.join(TRANCHES, "*", "*", "Metadata")
     res = []
-    for p in glob.glob(os.path.join(base, "plate_*.gcode")) + glob.glob(os.path.join(base, ".*.gcode")):
+    for p in glob.glob(os.path.join(base, "plate_*.gcode")) + glob.glob(os.path.join(base, ".*.gcode")) + copies():
         try:
             t = os.path.getmtime(p)
             n = total_couches(p, t)
@@ -342,6 +346,69 @@ def images(ip, serie, code):
             if n > 10_000_000:
                 raise ValueError("image invalide")
             yield lire(s, n)
+
+class Ftp(ftplib.FTP_TLS):
+    """Fichiers de l'imprimante, en lecture : port 990, chiffré dès la connexion."""
+    def __init__(self, ip, serie, code):
+        super().__init__(timeout=20)
+        self.host, self.sock = ip, connecter(ip, 990, serie)
+        self.af, self.file = self.sock.family, self.sock.makefile("r", encoding=self.encoding)
+        self.welcome = self.getresp()
+        self.login("bblp", code)
+        self.prot_p()
+    def ntransfercmd(self, cmd, rest=None):
+        c, taille = ftplib.FTP.ntransfercmd(self, cmd, rest)
+        return self.sock.context.wrap_socket(c, session=self.sock.session), taille  # même session exigée
+    def lire(self, cmd):
+        self.voidcmd("TYPE I")
+        with self.transfercmd(cmd) as c:
+            b = b"".join(iter(lambda: c.recv(65536), b""))
+        self.voidresp()
+        return b
+
+def telecharger():
+    """Copie le G-code de l'impression en cours depuis l'imprimante. Vrai si elle l'avait."""
+    nom, fichier = etat.get("subtask_name") or "", os.path.basename(etat.get("gcode_file") or "")
+    voulus = {nom + ".3mf", nom + ".gcode.3mf", fichier}
+    with Ftp(**imprimante) as ftp:
+        for dossier in ("/cache/", "/"):
+            try:
+                noms = ftp.lire("NLST " + dossier).decode(errors="replace").splitlines()
+            except ftplib.error_perm:  # dossier absent
+                continue
+            trouve = next((n for n in map(os.path.basename, noms) if n in voulus and n.endswith(".3mf")), None)
+            if trouve:
+                with zipfile.ZipFile(io.BytesIO(ftp.lire("RETR " + dossier + trouve))) as z:
+                    plateaux = [n for n in z.namelist() if re.fullmatch(r"Metadata/plate_\d+\.gcode", n)]
+                    if not plateaux:
+                        return False
+                    n = next((p for p in plateaux if os.path.basename(p) == fichier), plateaux[0])
+                    os.makedirs(DONNEES, exist_ok=True)
+                    chemin = os.path.join(DONNEES, os.path.basename(n))
+                    with open(chemin + ".tmp", "wb") as f:
+                        f.write(z.read(n))
+                    os.replace(chemin + ".tmp", chemin)
+                return True
+    return False
+
+def recuperer():
+    """Bambu Studio efface ses G-code quand on change de projet : l'imprimante, elle, garde le sien."""
+    tache, fait, essai = None, False, 0
+    while True:
+        time.sleep(3)
+        if etat.get("gcode_state") not in ("RUNNING", "PAUSE") or not etat.get("total_layer_num"):
+            continue
+        try:
+            t = etat.get("subtask_id"), etat.get("subtask_name")
+            if t != tache:
+                for f in copies():  # celui d'une autre impression
+                    os.remove(f)
+                tache, fait, essai = t, False, 0
+            if not fait and time.time() - essai > 60 and not choisir(lister(), etat):
+                essai = time.time()
+                fait = telecharger()
+        except (OSError, EOFError, ValueError, zipfile.BadZipFile, ftplib.Error) as e:
+            print("G-code :", e, file=sys.stderr)
 
 cam = threading.Condition()
 cam_etat = {"demande": 0, "actif": False, "n": 0, "image": b""}
@@ -545,6 +612,7 @@ if __name__ == "__main__":
         cible = suivre
         imprimante.update(config())
         threading.Thread(target=eveil, daemon=True).start()
+        threading.Thread(target=recuperer, daemon=True).start()
     serveur = Serveur(("127.0.0.1", PORT), Page)
     threading.Thread(target=cible, daemon=True).start()
     print(tr("Suivi ouvert sur {url} (Ctrl+C pour arrêter)", url=f"http://localhost:{PORT}"), flush=True)

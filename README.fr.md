@@ -68,7 +68,7 @@ Sous Linux, le programme est aussi dans le menu des applications. Certains burea
 3. **Lance le programme.** Il cherche l'imprimante et affiche `Imprimante trouvée`. Si tu en as plusieurs, tape le numéro de la bonne.
 4. **Tape le code d'accès** quand tu vois `Code d'accès (écran de l'imprimante, réglages réseau ; masqué) :`, puis appuie sur Entrée. **Rien ne s'affiche pendant que tu tapes, c'est normal.** Respecte les majuscules et les minuscules.
 5. **La page s'ouvre** sur `http://localhost:8799`. Le point sous le nom de l'impression devient vert pendant qu'elle imprime.
-6. **Ouvre ton projet tranché dans Bambu Studio** sur le même ordinateur : c'est de là que vient le modèle 3D.
+6. **Le modèle 3D** apparaît tout seul. Il vient de Bambu Studio sur le même ordinateur ou, si Bambu Studio ne l'a plus, de l'imprimante, qui garde le fichier qu'elle imprime.
 
 Le code est retenu, tu ne le tapes qu'une fois. C'est comme un mot de passe pour ton imprimante : ne le partage pas.
 
@@ -115,7 +115,7 @@ Les options ci-dessous se mettent après le programme, par exemple `python3 suiv
 - **Imprimante introuvable :** lance avec `--ip 192.168.1.50`, en mettant l'adresse affichée sur l'imprimante.
 - **Mauvaise imprimante ou mauvais code :** lance avec `--config`.
 - **L'imprimante ne répond pas :** ferme les fenêtres Bambu Studio en trop. Elle n'accepte que quelques connexions à la fois.
-- **Pas de G-code correspondant :** ouvre le projet dans Bambu Studio et tranche-le de nouveau.
+- **Pas de G-code correspondant :** le programme cherche dans Bambu Studio, puis sur l'imprimante, et réessaie toutes les minutes. Si rien ne vient, ouvre le projet dans Bambu Studio et tranche-le de nouveau.
 - **La tête est en avance ou en retard :** règle « Avance de la tête ». L'imprimante n'envoie pas la position de sa tête, elle est donc estimée d'après le G-code.
 
 Les variables d'environnement et le fonctionnement interne sont décrits dans le [README anglais](README.md#if-something-goes-wrong).

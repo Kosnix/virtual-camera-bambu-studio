@@ -70,7 +70,7 @@ On Linux, the program is also in the applications menu. Some desktops ask you to
 3. **Start the program.** It looks for the printer and shows `Printer found`. If you have several, type the number of the right one.
 4. **Type the access code** when you see `Access code (printer screen, network settings; hidden):`, then press Enter. **Nothing appears while you type, that is normal.** Upper and lower case matter.
 5. **The page opens** at `http://localhost:8799`. The dot under the print's name turns green while it is printing.
-6. **Open your sliced project in Bambu Studio** on the same computer: that is where the 3D model comes from.
+6. **The 3D model** appears by itself. It comes from Bambu Studio on the same computer or, if Bambu Studio no longer has it, from the printer, which keeps the file it is printing.
 
 The code is remembered, so you only type it once. It works like a password for your printer: do not share it.
 
@@ -117,7 +117,7 @@ The options below go after the program, for example `python3 suivi.py --config` 
 - **Printer not found:** start with `--ip 192.168.1.50`, using the address shown on the printer.
 - **Wrong printer or wrong code:** start with `--config`.
 - **The printer does not answer:** close extra Bambu Studio windows. It only accepts a few connections at once.
-- **No matching G-code:** open the project in Bambu Studio and slice it again.
+- **No matching G-code:** the program looks in Bambu Studio, then on the printer, and tries again every minute. If nothing comes, open the project in Bambu Studio and slice it again.
 - **The head is ahead or late:** adjust "Head offset". The printer does not send its head position, so it is estimated from the G-code.
 
 | Setting (environment variable) | Use |
