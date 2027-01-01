@@ -109,14 +109,15 @@
     #heure { min-height: 0; margin-left: auto; font-size: 14px; }
     #heure b { display: inline; margin: 0 4px; }
     #curseurs { flex: 1 0 100%; flex-direction: column; gap: 0; }
-    #curseurs label { width: auto; gap: 10px; font-size: 13px; display: grid; grid-template-columns: 52px 1fr; }
+    #curseurs label:first-child { display: none; } /* un seul curseur : celui des heures, le plus fin */
+    #curseurs label:last-child { width: auto; gap: 10px; font-size: 13px; display: grid; grid-template-columns: 52px 1fr; }
     #curseurs input { writing-mode: horizontal-tb; direction: ltr; width: 100%; height: 40px; margin: 0; touch-action: none; }
     .rail.situe::after { bottom: auto; top: 50%; left: calc(8px + var(--ici) * (100% - 16px)); transform: translate(-50%, -50%); }
     .rail i { bottom: auto; top: 50%; left: calc(8px + var(--la) * (100% - 16px)); width: 3px; height: 24px; transform: translate(-50%, -50%); }
     #jauge button { flex: 1; }
     #camera:not(.grand) { top: calc(var(--haut, 130px) + 8px); right: 8px; max-width: 132px; padding: 6px; font-size: 12px; }
     #camera:not(.grand) :is(#plein, .lumiere) { display: none; }
-    #camtxt:not(:empty) { display: block; margin-top: 6px; }
+    #camera:not(.grand) #image { margin: 0; }
     #histo { padding: 12px; font-size: 12px; }
   }
   @media (min-width: 761px) and (max-height: 500px) { /* téléphone couché */
@@ -139,6 +140,7 @@
     <div class="piste" style="margin-top:10px"><div id="barre"></div></div>
     <div id="commandes" role="group" aria-label="Commandes de l'imprimante">
       <button class="lumiere" disabled>Lumière</button>
+      <button id="cam">Caméra réelle</button>
     </div>
     <div id="retour" role="status"></div>
   </div>
@@ -189,7 +191,7 @@
   <button id="direct" aria-pressed="true">Direct</button>
 </div>
 <div id="camera" class="carte">
-  <button id="cam">Masquer la caméra réelle</button> <button id="plein">Plein écran</button> <button class="lumiere" disabled>Lumière</button> <span id="camtxt" role="status"></span>
+  <button id="plein">Plein écran</button> <button class="lumiere" disabled>Lumière</button> <span id="camtxt" role="status"></span>
   <img id="image" alt="Caméra de l'imprimante" hidden>
 </div>
 <script>
@@ -970,8 +972,7 @@ $('complet').onclick = () => {
 
 let cam = localStorage.camera !== 'non', filme = false, nImage = 0
 async function filmer() { // une image à la fois : on sait ainsi quand chacune arrive
-  $('cam').textContent = cam ? tr('Masquer') : tr('Afficher la caméra réelle')
-  $('cam').setAttribute('aria-label', cam ? tr('Masquer la caméra réelle') : tr('Afficher la caméra réelle'))
+  $('cam').setAttribute('aria-pressed', cam); $('camera').hidden = !cam
   $('image').hidden = !cam || !$('image').src
   if (!cam) $('camtxt').textContent = ''
   if (filme) return
@@ -1004,7 +1005,7 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 addEventListener('keydown', e => { if (e.key === 'Escape') agrandir(false) })
 new MutationObserver(() => $('plein').hidden = $('image').hidden).observe($('image'), { attributeFilter: ['hidden'] }) // pas d'image, pas de bouton
 $('plein').hidden = true
-$('cam').onclick = () => { cam = !cam; localStorage.camera = cam ? 'oui' : 'non'; filmer() }
+$('cam').onclick = () => { deplier(false); cam = !cam; localStorage.camera = cam ? 'oui' : 'non'; filmer() }
 
 function cadrer() {
   if (!modele) return
