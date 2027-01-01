@@ -86,6 +86,38 @@ Le code d'accès suffit pour suivre l'impression. Il a aussi suffi pour la lumi�
 
 **Réfléchis bien avant :** l'imprimante quitte alors le cloud Bambu Lab, donc l'application Bambu Handy et l'impression à distance ne marchent plus, et tout appareil de ton réseau qui a le code peut la commander. Tout le reste fonctionne sans ce mode. Voir [l'explication de Bambu Lab](https://wiki.bambulab.com/en/knowledge-sharing/enable-developer-mode) (en anglais).
 
+### Sur un NAS ou un serveur, avec Docker
+
+La page est alors visible depuis tous les appareils de la maison, même ordinateur éteint. Bambu Studio n'est pas nécessaire : le modèle 3D vient de l'imprimante.
+
+Colle ceci dans l'écran Docker Compose de ton NAS, ou enregistre-le sous le nom `compose.yaml` et lance `docker compose up -d`. Remplis le code d'accès ; l'imprimante est trouvée toute seule.
+
+```yaml
+# Un service par imprimante. Page : http://<cette machine>:8799
+services:
+  virtual-camera:
+    image: ghcr.io/kosnix/virtual-camera-bambu-studio:latest
+    container_name: virtual-camera
+    network_mode: host # pour trouver l'imprimante tout seul
+    restart: unless-stopped
+    environment:
+      PRINTER_CODE: "" # code d'accès, sur l'écran de l'imprimante
+      PRINTER_IP: "" # seulement si tu as plusieurs imprimantes
+      BAMBU_LANG: fr # en, fr, es, it, ru, zh
+      PORT: 8799 # un autre pour chaque imprimante en plus
+    volumes:
+      - data:/data # historique et réglages ; un par imprimante
+volumes:
+  data:
+```
+
+Ouvre ensuite `http://` suivi de l'adresse du NAS et de `:8799`.
+
+- **Plusieurs imprimantes :** copie le service sous un autre nom, avec pour chacun son `PRINTER_IP`, son `PORT`, son `container_name` et son volume.
+- **Docker Desktop (Mac, Windows) :** remplace `network_mode: host` par `ports: ["8799:8799"]` et remplis `PRINTER_IP`.
+- **Il n'y a pas de mot de passe :** tous ceux qui sont sur ton réseau peuvent voir la page et la caméra, et allumer la lumière. N'ouvre pas ce port sur Internet.
+- Il n'y a pas de notifications, et le plateau est une plaque simple.
+
 ### Sans installer
 
 Télécharge le projet et lance `python3 suivi.py` (`py suivi.py` sous Windows). Ajoute `--demo` pour rejouer ton dernier tranchage sans imprimante.
@@ -123,7 +155,7 @@ Les variables d'environnement et le fonctionnement interne sont décrits dans le
 ## Vie privée et sécurité
 
 - Tout reste sur ton réseau local. Une fois installé, le programme ne contacte rien d'autre que ton imprimante.
-- La page n'est accessible que depuis ton ordinateur, et un autre site ne peut pas envoyer de commande à travers elle.
+- La page n'est accessible que depuis ton ordinateur (avec Docker, depuis ton réseau local), et un autre site ne peut pas envoyer de commande à travers elle.
 - Le code d'accès est enregistré dans `~/.config/suivi-bambu.json`, pas dans ce dossier. Il n'est envoyé qu'à une imprimante dont le certificat Bambu Lab a été vérifié.
 
 ---

@@ -1,0 +1,16 @@
+# One service per printer. Open http://<this machine>:8799
+services:
+  virtual-camera:
+    image: ghcr.io/kosnix/virtual-camera-bambu-studio:latest
+    container_name: virtual-camera
+    network_mode: host # lets it find the printer by itself
+    restart: unless-stopped
+    environment:
+      PRINTER_CODE: "" # access code, from the printer's screen
+      PRINTER_IP: "" # only needed if you have several printers
+      BAMBU_LANG: en # en, fr, es, it, ru, zh
+      PORT: 8799 # use another one for each extra printer
+    volumes:
+      - data:/data # history and settings; one per printer
+volumes:
+  data:

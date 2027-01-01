@@ -29,6 +29,7 @@ CA = os.path.join(ICI, "printer.cer")  # autorités de certification des imprima
 DONNEES = os.path.join(os.path.expanduser("~/Library/Application Support") if MAC else
                        os.environ.get("APPDATA") if WINDOWS else os.path.expanduser("~/.local/share"), "SuiviBambu")
 PORT = int(os.environ.get("PORT", 8799))
+ECOUTE = os.environ.get("BAMBU_HOST") or "127.0.0.1"  # 0.0.0.0 dans Docker : page visible sur le réseau local
 
 def langue_systeme():
     """fr, en, es, it, ru ou zh d'après le système (BAMBU_LANG pour forcer) ; anglais sinon."""
@@ -267,7 +268,7 @@ def reseaux():
     if WINDOWS:
         ips = socket.gethostbyname_ex(socket.gethostname())[2]
     else:  # « broadcast » : Wi-Fi et Ethernet, mais pas les VPN
-        cmd, motif = (["/sbin/ifconfig"], r"inet (\S+) netmask \S+ broadcast") if MAC else (["ip", "-4", "addr"], r"inet ([\d.]+)/\d+ .*brd")
+        cmd, motif = (["/sbin/ifconfig"], r"inet (\S+) netmask \S+ broadcast") if MAC else (["ip", "-4", "addr"], r"inet ([\d.]+)/\d+ .*brd(?!.* (?:docker|br-[0-9a-f]{12}))")
         ips = re.findall(motif, subprocess.run(cmd, capture_output=True, text=True).stdout)
     return sorted({ip.rpartition(".")[0] for ip in ips if not ip.startswith(("127.", "169.254."))})
 
@@ -483,11 +484,17 @@ def fichier_plateau(modele):
 
 
 # --- Page web ----------------------------------------------------------------
+def hote_permis(hote):
+    """Refuse les noms de domaine : un site pourrait faire pointer le sien vers cette machine."""
+    if ECOUTE == "127.0.0.1":
+        return hote in (f"127.0.0.1:{PORT}", f"localhost:{PORT}")
+    return bool(re.fullmatch(r"(\d+\.\d+\.\d+\.\d+|[\w-]+(\.local)?)(:\d+)?", hote or "", re.ASCII))
+
 class Page(BaseHTTPRequestHandler):
     def do_POST(self):
         # seule notre page peut commander l'imprimante, pas un autre site ouvert dans le navigateur
         hote = self.headers.get("Host")
-        if hote not in (f"127.0.0.1:{PORT}", f"localhost:{PORT}") or self.headers.get("Origin") != f"http://{hote}":
+        if not hote_permis(hote) or self.headers.get("Origin") != f"http://{hote}":
             return self.send_error(403)
         if not imprimante or etat.get("connexion") != "ok":
             return self.send_error(503)
@@ -498,7 +505,7 @@ class Page(BaseHTTPRequestHandler):
         self.rep(b"{}", "application/json")
 
     def do_GET(self):
-        if self.headers.get("Host") not in (f"127.0.0.1:{PORT}", f"localhost:{PORT}"):
+        if not hote_permis(self.headers.get("Host")):
             return self.send_error(403)
         if self.path == "/":
             with open(os.path.join(ICI, "page.html"), encoding="utf-8") as f:
@@ -561,6 +568,13 @@ def config():
     if os.path.exists(CONFIG) and "--config" not in sys.argv:
         with open(CONFIG, encoding="utf-8") as f:
             c = json.load(f)
+    ip, code = os.environ.get("PRINTER_IP"), os.environ.get("PRINTER_CODE")  # paramètres du conteneur Docker
+    if ip and ip != c.get("ip"):
+        c = {"ip": ip}  # peut-être une autre imprimante : son numéro de série est relu
+    if code:
+        c["code"] = code
+    elif ECOUTE != "127.0.0.1" and not c.get("code"):
+        sys.exit(tr("Indique le code d'accès de l'imprimante dans PRINTER_CODE."))
     if "--ip" in sys.argv[:-1]:
         c["ip"] = sys.argv[sys.argv.index("--ip") + 1]
     print(tr("Recherche de l'imprimante sur le réseau…"), flush=True)
@@ -570,6 +584,8 @@ def config():
     if len(trouvees) > 1:
         for i, (ip, n) in enumerate(trouvees, 1):
             print(f"  {i}. {ip}  (…{n[-4:]})")
+        if code:  # personne pour répondre
+            sys.exit(tr("Plusieurs imprimantes : indique l'adresse de la bonne dans PRINTER_IP."))
         choix = input(tr("Quelle imprimante ? Numéro : ")).strip()
         trouvees = [trouvees[int(choix) - 1]] if choix.isdigit() and 0 < int(choix) <= len(trouvees) else trouvees[:1]
     if trouvees:
@@ -613,7 +629,7 @@ if __name__ == "__main__":
         imprimante.update(config())
         threading.Thread(target=eveil, daemon=True).start()
         threading.Thread(target=recuperer, daemon=True).start()
-    serveur = Serveur(("127.0.0.1", PORT), Page)
+    serveur = Serveur((ECOUTE, PORT), Page)
     threading.Thread(target=cible, daemon=True).start()
     print(tr("Suivi ouvert sur {url} (Ctrl+C pour arrêter)", url=f"http://localhost:{PORT}"), flush=True)
     if "--sans-navigateur" not in sys.argv:

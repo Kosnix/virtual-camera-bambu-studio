@@ -186,4 +186,9 @@ with tempfile.TemporaryDirectory() as d:
         assert False, "mauvaise imprimante acceptée"
     except ConnectionError:
         pass
+# page ouverte au réseau local (Docker) : adresses et noms locaux, jamais un nom de domaine
+assert s.hote_permis(f"localhost:{s.PORT}") and not s.hote_permis("192.168.1.9:8799")
+s.ECOUTE = "0.0.0.0"
+assert all(map(s.hote_permis, ("192.168.1.9:8799", "nas:80", "nas.local", "localhost:1")))
+assert not any(map(s.hote_permis, ("pirate.example", "pirate.example:8799", "1.2.3.4.pirate.example", "nas.local.example", "", None)))
 print("ok")

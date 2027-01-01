@@ -1,0 +1,39 @@
+name: docker
+on:
+  push:
+    branches: [main]
+concurrency:
+  group: docker
+  cancel-in-progress: true
+permissions:
+  contents: read
+  packages: write
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      IMAGE: ghcr.io/kosnix/virtual-camera-bambu-studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: Build and try it
+        run: |
+          docker buildx build --load -t essai .
+          docker run --rm essai 2>&1 | tee out.txt || true
+          grep "Set PRINTER_CODE" out.txt
+          mkdir -p g/a/b/Metadata
+          printf '; total layer number: 2\n; CHANGE_LAYER\nM73 L1\nM73 P1 R5\nG1 X1 Y1 E1\n; CHANGE_LAYER\nM73 L2\nG1 X2 Y2 E1\n' > g/a/b/Metadata/plate_1.gcode
+          docker run -d --name demo --network host -e BAMBU_GCODE=/g -v "$PWD/g:/g:ro" essai python suivi.py --sans-navigateur --demo
+          for i in $(seq 20); do curl -sf http://127.0.0.1:8799/etat > etat.json && break; sleep 1; done
+          grep '"gcode_state": "RUNNING"' etat.json
+          curl -sf "http://$(hostname -I | cut -d' ' -f1):8799/" | grep -q '<canvas'
+          docker exec demo sh -c 'id -u | grep -qx 1000 && touch /data/essai'
+          time docker stop demo
+      - name: Publish for PCs and ARM machines
+        env:
+          JETON: ${{ github.token }}
+        run: |
+          echo "$JETON" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx build --platform linux/amd64,linux/arm64 --label org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY -t $IMAGE:latest --push .

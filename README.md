@@ -88,6 +88,38 @@ The access code is enough to follow the print. It was also all the light needed 
 
 **Think twice before doing so:** the printer then leaves the Bambu Lab cloud, so the Bambu Handy app and remote printing stop working, and any device on your network that has the code can control the printer. Everything else here works without it. See [Bambu Lab's explanation](https://wiki.bambulab.com/en/knowledge-sharing/enable-developer-mode).
 
+### On a NAS or a server, with Docker
+
+The page is then available from every device at home, even when your computer is off. Bambu Studio is not needed: the 3D model comes from the printer.
+
+Paste this in your NAS's Docker Compose screen, or save it as `compose.yaml` and run `docker compose up -d`. Fill in the access code; the printer is found by itself.
+
+```yaml
+# One service per printer. Open http://<this machine>:8799
+services:
+  virtual-camera:
+    image: ghcr.io/kosnix/virtual-camera-bambu-studio:latest
+    container_name: virtual-camera
+    network_mode: host # lets it find the printer by itself
+    restart: unless-stopped
+    environment:
+      PRINTER_CODE: "" # access code, from the printer's screen
+      PRINTER_IP: "" # only needed if you have several printers
+      BAMBU_LANG: en # en, fr, es, it, ru, zh
+      PORT: 8799 # use another one for each extra printer
+    volumes:
+      - data:/data # history and settings; one per printer
+volumes:
+  data:
+```
+
+Then open `http://` followed by the address of the NAS and `:8799`.
+
+- **Several printers:** copy the service under another name, and give each one its own `PRINTER_IP`, `PORT`, `container_name` and volume.
+- **Docker Desktop (Mac, Windows):** replace `network_mode: host` with `ports: ["8799:8799"]` and fill in `PRINTER_IP`.
+- **There is no password:** anyone on your network can see the page and the camera, and switch the light. Do not open this port to the internet.
+- There are no notifications, and the plate is a plain one.
+
 ### Without installing
 
 Download the project and run `python3 suivi.py` (`py suivi.py` on Windows). Add `--demo` to replay your latest slice without a printer.
@@ -130,7 +162,7 @@ The options below go after the program, for example `python3 suivi.py --config` 
 ## Privacy and safety
 
 - Everything stays on your local network. Once installed, the program contacts nothing but your printer.
-- The page is only reachable from your own computer, and other websites cannot send commands through it.
+- The page is only reachable from your own computer (with Docker, from your local network), and other websites cannot send commands through it.
 - The access code is stored in `~/.config/suivi-bambu.json`, not in this folder. It is only sent to a printer whose Bambu Lab certificate has been verified.
 
 ## How it works
@@ -143,6 +175,7 @@ The printer regularly announces its layer, percentage and time left. The same ma
 | `page.html` | The interface and the 3D view |
 | `langues.json` | Translations |
 | `install.sh`, `install.bat` | Installers |
+| `Dockerfile`, `compose.yaml` | Docker version |
 | `icon.png`, `icon.ico` | The desktop icon |
 | `printer.cer` | Bambu Lab's public certificates, taken from Bambu Studio |
 | `test_suivi.py` | Tests with a simulated printer: `python3 test_suivi.py` |
