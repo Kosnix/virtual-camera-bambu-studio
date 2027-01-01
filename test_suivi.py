@@ -170,7 +170,7 @@ with tempfile.TemporaryDirectory() as d:
         assert s.lire(c, 80)[16:] == struct.pack("32s32s", b"bblp", b"secret")
         for j in (b"\xff\xd8un\xff\xd9", b"\xff\xd8" + b"z" * 50000 + b"\xff\xd9"):
             c.sendall(struct.pack("<IIII", len(j), 0, 1, 0) + j)
-        time.sleep(.3)
+            time.sleep(1)  # le temps de lire chaque image avant la suivante, même sur une machine lente
     ecoute(6000, cam)
     f = s.images("127.0.0.1", "SERIE1", "secret")
     assert next(f) == b"\xff\xd8un\xff\xd9" and len(next(f)) == 50004
